@@ -238,7 +238,7 @@ for(const s of sides){
  for(let i=0;i<6;i++){
   const x=s*(4.5+i*4.9);
   tree(x,-8.67-.4*(i%2),.82+.12*(i%3),i%2);
-  tree(x+s*2.4,9.25,1.02,i%2);
+  tree(x+s*2.4,11.1,.875,i%2);
   const h=group(scene,x+s*1.8,0,-13.8);
   block(h,['#ffa799','#7bcaea','#f9b04e','#f8edca'][i%4],0,2.59,0,4.74,5.35,4);
   block(h,'#5075a7',0,5.28,0,4.94,.38,4.25,.12);
@@ -268,7 +268,7 @@ for(const s of sides){
  bake(bench);
 }
 // Direction of travel is local +X. All rolling parts move with the same distance.
-const fleet=[],period=14.4,stop=5.38,speed=5.4,brake=3.6;
+const fleet=[],period=15.1,stop=5.76,speed=5.4,brake=3.6;
 function profile(p,c,points,depth,z,r){
  const poly=new T.Shape(points.map(([x,y])=>new T.Vector2(x,y)));
  const geo=new T.ExtrudeGeometry(poly,{depth,bevelEnabled:true,bevelThickness:r,bevelSize:r,bevelSegments:3});
@@ -297,7 +297,16 @@ function vehicle(color,style){
  }
  const angle=Math.atan2(1.09-front,roof-.94);
  block(body,glass,(1.09+front)/2+.078,(roof+.94)/2+.073,0,.049,Math.hypot(1.09-front,roof-.94)*.87,1.34,.018).rotation.z=angle;
- block(body,glass,back-.13,1.28,0,.055,.38,1.28,.016).rotation.z=-.41;
+ block(body,glass,(back-1.57)/2-.103,(roof+.91)/2,0,.052,van?.58:.45,1.28,.016).rotation.z=van?-.06:-.47;
+ if(style===0){
+  block(body,glass,-.34,roof+.109,0,.97,.039,1.12,.018);
+  block(body,'#5886a4',-.56,roof+.131,0,.15,.008,1.07);
+ }
+ for(const s of sides){
+  block(body,'#547b97',.17,1.26,s*.835,.064,.36,.012).rotation.z=-.48;
+  block(body,'#547b97',.3,1.26,s*.835,.03,.36,.012).rotation.z=-.48;
+  if(taxi)for(let j=0;j<8;j++)block(body,j%2?ink:milk,j*.15-.53,.694,s*.887,.15,.116,.01);
+ }
  block(body,ink,1.822,.597,0,.08,.26,.87,.041);
  block(body,rim,1.87,.61,0,.044,.047,.68);
  for(const s of sides)block(body,rim,s*1.77,.43,0,.18,.13,1.5,.06);
@@ -322,7 +331,7 @@ function vehicle(color,style){
 }
 const models=['#f65049','#1c98f5','#ffac16','#8257d9','#21bc95','#ff873a'].map((c,i)=>vehicle(c,i%3));
 for(let dir of sides)for(let i=0;i<6;i++){
- const car=models[(i+(dir===1?2:1))%6].clone();
+ const car=models[(i+(dir===1?2:5))%6].clone();
  scene.add(car);car.position.z=dir*1.98;car.rotation.y=dir===1?0:PI;
  fleet.push({car,dir,i,axles:car.children.filter(c=>c.name==='axle')});
 }
@@ -376,7 +385,8 @@ function signalMap(ped,on){
 const faces=[];
 function post(x,z,h,w,map){
  const p=group(scene,x,.14,z);
- tube(p,ink,0,h*.5,0,.078,h,.124);
+ const shaft=h-.45*w*map.image.height/map.image.width;
+ tube(p,ink,0,shaft*.5,0,.078,shaft,.124);
  tube(p,'#364958',0,.24,0,.153,.48,.195);
  tube(p,'#ffd243',0,.54,0,.128,.134);
  tube(p,ink,0,.065,0,.26,.13);
@@ -385,7 +395,7 @@ function post(x,z,h,w,map){
  face.renderOrder=3;faces.push(face);return face;
 }
 const traffic=[0,1,2].map(i=>signalMap(false,i)),peds=[0,1].map(i=>signalMap(true,i));
-const motor=post(-2.94,4.4,2.86,1.32,traffic[2]),pedestrian=post(2.76,-4.41,2.34,1.66,peds[0]);
+const motor=post(-2.64,4.4,2.86,1.32,traffic[2]),pedestrian=post(2.76,-4.41,2.34,1.66,peds[0]);
 const crossing=post(-3.08,-4.4,1.94,1.49,signs[0]);
 let flow,travel,remaining,phaseAge;
 function changeFlow(next){
@@ -415,13 +425,14 @@ function trafficStep(dt){
   travel+=remaining-d;remaining=d;
   if(!left){travel=Math.round(travel/period)*period;changeFlow('halt')}
  }
+ const wheelDelta=travel-before;
  const span=period*6;
  travel%=span;
  for(const {car,dir,i,axles} of fleet){
   const u=(travel-stop+i*period+span/2)%span-span/2;
   car.position.x=dir*u;
   car.visible=Math.abs(u)<visibleX+3;
-  for(const axle of axles)axle.rotation.z-=(travel-before+(travel<before-.1?span:0))/.385;
+  for(const axle of axles)axle.rotation.z=(axle.rotation.z-wheelDelta/.385)%TAU;
  }
 }
 
@@ -585,14 +596,15 @@ function stars(n){
  $('stars').innerHTML=Array.from({length:5},(_,i)=>'<svg viewBox="0 0 40 40" aria-hidden="true" class="'+(n===i+1?'earned':'')+'"><path stroke-width="3" stroke-linejoin="round" fill="'+(i<n?'#ffcd21':'#e1e7ef')+'" stroke="'+(i<n?'#de8614':'#bdc8d7')+'" d="m20 3 5.3 10.6L37 15.4l-8.5 8.4 2 11.8L20 30l-10.5 5.6 2-11.8L3 15.4l11.7-1.8z"/></svg>').join('');
 }
 let step,mode,age,selected,choices,failed,round=0,lastDraw=-1,clip=0,locked=false;
-const startZ=6.21,edge=4.93,endZ=-5.8;
+const startZ=6.05,edge=4.93,endZ=-5.8;
 function lock(on){locked=on;for(const b of btns)b.disabled=on}
 function transition(name){mode=name;age=0}
 function ask(n){
  step=n;transition('choice');lock(false);clip=0;lastDraw=-1;
  const t=tasks[n];
  choices=n<0?['boy','girl']:n===5?[]:t.slice(1,3);
- if(n>=0&&(n+round)%2===0)choices.reverse();
+ const reverseCards=[false,true,false,false,true];
+ if(t&&reverseCards[n]===Boolean(round%2))choices.reverse();
  $('cards').classList.toggle('won',n===5);
  $('actors').hidden=n===0||n===5;
  btns.forEach((b,i)=>{
@@ -609,7 +621,7 @@ function ask(n){
  resizeNeeded=true;
 }
 function choose(i){
- if(locked||btns[i].hidden)return;
+ if(locked||btns[i].hidden||(step===0&&age<.32))return;
  talked=true;tone([523]);
  if(step<0){selected=i;ask(0);return}
  if(step===5){restart();return}
@@ -621,17 +633,18 @@ function choose(i){
  stars(step+1);tone([659,880]);
  transition(['match','stop','wait','look','cross'][step]);
  const praise=['Yaya geçidini buldun!','Kaldırımda durduk!','Işığı bekliyoruz','Sol • Sağ • Sol','Yürüyerek geçiyoruz'];
- prompt(praise[step],step===3?'Sola bak. Sağa bak. Tekrar sola bak.':praise[step]);
+ prompt(praise[step],step===3?'Sola, sağa, tekrar sola.':praise[step]);
  if(step===1)queueStop();
  if(step===4)$('cards').style.visibility='hidden';
 }
 function restart(){
  round++;selected=0;travel=4.1;remaining=0;changeFlow('drive');
- $('cards').style.visibility='';particles.length=0;stars(0);ask(-1);
+ $('cards').style.visibility='';particles.length=0;ctx.clearRect(0,0,innerWidth,innerHeight);stars(0);ask(-1);
 }
 btns.forEach((b,i)=>b.onclick=()=>choose(i));$('reset').onclick=restart;
 document.addEventListener('keydown',e=>{
- if(e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
+ if(e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.repeat&&['Enter',' ','1','2'].includes(e.key)){e.preventDefault();return}
  if(e.key==='1'||e.key==='2'){e.preventDefault();choose(+e.key-1)}
  else if(e.key==='Enter'&&document.activeElement===document.body&&(step<0||step===5)){e.preventDefault();choose(0)}
 });
@@ -650,8 +663,23 @@ function confetti(dt){
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-5,-3,11,7);ctx.restore();
  }
 }
+// Low shelves and a tiny basket celebrate arrival at the fruit market.
+const prize=group(scene,1.27,.14,endZ);
+block(prize,'#d88632',0,.36,0,.92,.61,.71,.07);
+for(let j=0;j<3;j++)block(prize,'#ffce65',0,.21+j*.18,.36,.93,.104,.04,.02);
+curve(prize,wood,[[-.43,.6,0],[-.35,1.05,0],[0,1.23,0],[.35,1.05,0],[.43,.6,0]],.042);
+for(const s of sides){
+ oval(prize,'#f23436',s*.22,.765,.107,.192,.179,.19);
+ oval(prize,'#6cb930',s*.22+.075,.944,.119,.11,.058,.045).rotation.z=.48;
+ oval(prize,'#ffaf21',s*.2,.758,-.169,.184);
+}
+bake(prize);shadow(prize,0,.01,0,1.62,1);
+const track=group(studio);
+block(track,'#69869e',0,-.054,0,8,.064,1.7);
+for(let i=-8;i<=8;i++)block(track,milk,i*.52,-.015,0,.268,.018,1.51);
+bake(track);
 const dirHint=document.createElement('div');
-dirHint.style.cssText='position:fixed;pointer-events:none;background:#ffcf35;border:3px solid white;box-shadow:0 4px 0 #8b541c55;color:#4d330a;width:clamp(34px,7vh,65px);padding:6px;border-radius:50%;';
+dirHint.style.cssText='position:fixed;pointer-events:none;background:#ffcf35;border:3px solid white;box-shadow:0 4px 0 #8b541c55;color:#4d330a;width:clamp(27px,5.2vh,50px);padding:6px;border-radius:50%;';
 dirHint.innerHTML='<svg viewBox="0 0 44 44"><path d="M5 22h33M22 6l16 16-16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/></svg>';
 dirHint.hidden=true;document.body.append(dirHint);
 function act(dt,t){
@@ -670,6 +698,8 @@ function act(dt,t){
   changeFlow('arrived');$('cards').style.visibility='';
   ask(5);tone([523,659,784,1047,1318]);celebrate();
  }
+ prize.visible=step===5;
+ if(prize.visible)prize.scale.setScalar(reduce?1:smooth(age*2.2));
  dirHint.hidden=true;
  for(let i=0;i<2;i++){
   const h=heroes[i];h.root.visible=step<0||i===selected;
@@ -684,7 +714,7 @@ function act(dt,t){
    turn=scan(age);
    if(Math.abs(turn)>.34){
     dirHint.hidden=false;
-    const x=innerWidth/2+px*((turn>0?-1:1)*1.86-edge*skew);
+    const x=innerWidth/2+px*((turn>0?-1:1)*1.59-edge*skew);
     dirHint.style.left=x+'px';dirHint.style.top=(originY+px*(edge*sinPitch-1.2))+'px';
     dirHint.style.transform='translate(-50%,-50%) scaleX('+(turn>0?-1:1)+')';
    }
@@ -696,7 +726,7 @@ function act(dt,t){
   else if(mode==='retry')turn=.36*Math.sin(age*10);
   else if(step<=2)turn=-.32;
   pose(h,t+i*.44,move,false,turn,hand,wave,cheer);
-  h.root.rotation.y=yaw;h.root.position.x=step<0?(i?1:-1)*1.02:0;h.root.position.z=z;
+  h.root.rotation.y=yaw;h.root.position.x=step<0?(i?1:-1)*.99+skew*startZ:0;h.root.position.z=z;
   h.root.position.y+=.018+.13*smooth((Math.abs(z)-3.82)*3.45);
  }
 }
@@ -709,13 +739,13 @@ function layout(){
  const bottom=$('deck').getBoundingClientRect().top;
  const room=bottom-top;
  const ratio=Math.min(devicePixelRatio,1.65,Math.sqrt(2600000/(w*h)));
- renderer.setPixelRatio(ratio);renderer.setSize(w,h);
+ renderer.setPixelRatio(slowDevice?Math.min(1,ratio):ratio);renderer.setSize(w,h);
  $('fx').width=w;$('fx').height=h;
  const pitch=compact?.76:.537;
  skew=compact?.035:.126;sinPitch=Math.sin(pitch);
  camera.position.set(skew*35,35*Math.tan(pitch),35);camera.lookAt(0,0,0);
- const far=compact?8.6:7.37,near=compact?4.79:3.78;
- px=Math.min(w/(compact?11.45:16.9),Math.max(1,room)/(far+near));
+ const far=compact?8.6:7.92,near=compact?4.79:3.74;
+ px=Math.min(w/(compact?12.85:16.9),Math.max(1,room)/(far+near));
  originY=top+(room+(far-near)*px)/2;
  Object.assign(camera,{left:-w/px/2,right:w/px/2,top:originY/px,bottom:(originY-h)/px});
  camera.updateProjectionMatrix();visibleX=w/(2*px);
@@ -741,8 +771,10 @@ function clips(t){
   for(const row of cast)for(const one of row)one.root.visible=one===doll;
   const run=action==='run',walk=action==='walk',stop=action==='stop',look=action==='look';
   let turn=0,hand=0,yaw=.15,pace=0;
-  const full=opening?2.79:2.99,span=full*w/h;
-  const travelWidth=Math.max(.28,Math.min(1.8,span*.55-1.33));
+  const full=opening?3.02:3.15,span=full*w/h;
+  track.visible=walk||run;
+  track.position.x=-(clip*(run?2.6:1.06))%.52;
+  const travelWidth=Math.max(.28,Math.min(1.76,span*.55-1.33));
   let dx=compact?0:-span*.094;
   if(opening)hand=1;
   if(walk||run||stop){
@@ -758,18 +790,27 @@ function clips(t){
   pose(doll,clip,pace,run,turn,hand,opening&&!reduce);
   doll.root.position.x=dx;doll.root.rotation.y=yaw;
   Object.assign(portrait,{left:-span/2,right:span/2,top:full/2,bottom:-full/2});
-  portrait.position.set(0,2.38,10);portrait.lookAt(0,1.29,0);portrait.updateProjectionMatrix();
+  portrait.position.set(0,track.visible?3.1:2.38,10);portrait.lookAt(0,1.29,0);portrait.updateProjectionMatrix();
   preview.setViewport(x,0,w,h);preview.setScissor(x,0,w,h);
   preview.render(studio,portrait);
  }
 }
-let previous=0,time=0;
+let previous=0,time=0,drawnAt=-1;
+const slowDevice=!!navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4;
+if(slowDevice){renderer.shadowMap.enabled=false;renderer.setPixelRatio(1)}
+renderer.shadowMap.autoUpdate=false;
 function frame(now){
  if(document.hidden)return;
  const dt=previous?Math.min(.1,(now-previous)/1000):0;previous=now;time+=dt;
- if(resizeNeeded)layout();
+ const resized=resizeNeeded;
+ if(resized)layout();
  act(dt,time);clips(time);confetti(dt);
- renderer.render(scene,camera);$('loading').hidden=true;
+ const active=flow==='drive'||flow==='brake'||flow==='approach'||mode!=='choice'||age<.65;
+ if(resized||time-drawnAt>=(active?(slowDevice?.031:.015):.065)){
+  renderer.shadowMap.needsUpdate=resized||active||step===5;
+  renderer.render(scene,camera);drawnAt=time;
+  $('loading').hidden=true;
+ }
 }
 document.addEventListener('visibilitychange',()=>{previous=0;if(document.hidden)window.speechSynthesis?.cancel()});
 restart();renderer.setAnimationLoop(frame);
