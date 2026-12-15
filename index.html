@@ -284,7 +284,9 @@
       'Sola–sağa–sola baktın. Arabalar da durdu. Nasıl geçersin?'
     ];
     const icons={
-      wait:'<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="24" r="15" fill="#f3bd91"/><path d="M44 42h32l13 36-9 5-13-24v40H53V59L40 83l-9-5z" fill="#2864e8"/><path d="M91 28v29M101 28v29M86 38h20" stroke="#ef574d" stroke-width="7" stroke-linecap="round"/><path d="M24 104h72" stroke="#7bb46a" stroke-width="6" stroke-linecap="round"/></svg>',
+      wait:'<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="42" cy="25" r="14" fill="#f3bd91"/><path d="M27 43h30l12 32-8 5-13-22v31H35V59L24 82l-9-5z" fill="#2864e8"/><path d="M75 72V43q0-8 7-8t7 8v15-22q0-8 7-8t7 8v22-16q0-8 7-8t7 8v31q0 24-22 24H82q-13 0-17-14l-6-20q-2-7 4-9t9 5z" fill="#ef574d" stroke="#c83838" stroke-width="3" stroke-linejoin="round"/><path d="M20 106h84" stroke="#7bb46a" stroke-width="6" stroke-linecap="round"/></svg>',
+      pause:'<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="48" cy="22" r="14" fill="#f3bd91"/><path d="M33 41h30l11 34-9 5-12-23v34H39V59L27 82l-9-5z" fill="#2864e8"/><path d="M81 42v40M98 42v40" stroke="#efa92f" stroke-width="12" stroke-linecap="round"/><path d="M16 105h92" stroke="#7bb46a" stroke-width="6" stroke-linecap="round"/></svg>',
+      skipLook:'<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M10 31q26-29 52 0-26 29-52 0z" fill="#d5f4ff" stroke="#5f8195" stroke-width="5"/><path d="M8 8l59 48" stroke="#ed594f" stroke-width="9" stroke-linecap="round"/><circle cx="79" cy="24" r="12" fill="#f3bd91"/><path d="M69 40h17l10 27-8 4-9-14-2 20H63l4-22-12 14-7-6 18-22z" fill="#ef8356"/><path d="M66 77l-8 24M82 77l19 20" stroke="#35516a" stroke-width="9" stroke-linecap="round"/></svg>',
       run:'<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="72" cy="20" r="14" fill="#f3bd91"/><path d="M59 37l-20 20 19 12 19-16 16 4 3-10-24-8z" fill="#f18455"/><path d="M48 57L25 77l-12-2-2 10 19 8 29-22M58 68l-2 26-20 12 7 8 26-13 6-25M75 47l25 9 12 14 6-6-11-19-29-14" fill="none" stroke="#34506a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 47h22M18 36h15" stroke="#9fb2bf" stroke-width="5" stroke-linecap="round"/></svg>',
       look:'<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M12 61q48-53 96 0-48 53-96 0z" fill="#c6f0ff" stroke="#2872d7" stroke-width="7"/><circle cx="60" cy="61" r="17" fill="#2f6eb8"/><circle cx="65" cy="56" r="6" fill="#fff"/><path d="M16 21h25M16 21l9-9M16 21l9 9M104 21H79M104 21l-9-9M104 21l-9 9" fill="none" stroke="#42a66a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       walk:'<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M9 98h102M18 89h84M27 80h66" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="63" cy="20" r="13" fill="#f3bd91"/><path d="M55 36h18l9 31-9 4-9-17-3 19H47l4-28-12 17-9-6 18-24z" fill="#3da96a"/><path d="M50 72l-9 26M66 72l18 24" stroke="#35516a" stroke-width="10" stroke-linecap="round"/></svg>',
@@ -292,8 +294,8 @@
     };
     const options=[
       [{label:'Kaldırımda dur ve bekle',icon:icons.wait,ok:true},{label:'Koşarak yola çık',icon:icons.run,ok:false}],
-      [{label:'Bekle ve ışığı izle',icon:icons.wait,ok:true},{label:'Koş',icon:icons.run,ok:false}],
-      [{label:'Sola, sağa, tekrar sola bak',icon:icons.look,ok:true},{label:'Kontrol etmeden yürü',icon:icons.walk,ok:false}],
+      [{label:'Bekle ve ışığı izle',icon:icons.pause,ok:true},{label:'Koş',icon:icons.run,ok:false}],
+      [{label:'Sola, sağa, tekrar sola bak',icon:icons.look,ok:true},{label:'Kontrol etmeden yürü',icon:icons.skipLook,ok:false}],
       [{label:'Yaya geçidinden yürü',icon:icons.walk,ok:true},{label:'Koşarak geç',icon:icons.run,ok:false}]
     ];
     const $=s=>document.querySelector(s);
