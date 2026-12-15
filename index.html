@@ -272,7 +272,7 @@
     const armL=makeArm(-1),armR=makeArm(1);
     function makeLeg(side){const pivot=new THREE.Group();pivot.position.set(side*.15,.33,0);child.add(pivot);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.28,4,10),pants);leg.position.y=-.17;leg.castShadow=true;pivot.add(leg);box(.25,.12,.31,shoe,0,-.36,.08,pivot);return pivot;}
     const legL=makeLeg(-1),legR=makeLeg(1);
-    child.position.set(-.2,0,5.35);
+    child.scale.setScalar(1.35); child.position.set(-.2,0,5.35);
 
     const bulbColors=['#ff5a53','#ffc342','#39c978'];
     function setSignal(color){
@@ -358,7 +358,7 @@
         feedback.textContent='Yaya geçidinden yürü.';
         $('#choices').querySelectorAll('button').forEach(b=>b.disabled=true);
       }else{
-        const delay=stage===2?1850:1050;stage++;setTimeout(renderStage,delay);
+        const delay=stage===2?2100:1250;stage++;setTimeout(renderStage,delay);
       }
       drawStars();
     }
@@ -395,14 +395,14 @@
       lamps.forEach((lamp,i)=>{if(i===stage&&stage<3)lamp.scale.setScalar(1.08+Math.sin(t*3)*.035);});
       const elapsed=(performance.now()-poseAt)/1000;
       armL.rotation.set(0,0,0);armR.rotation.set(0,0,0);headRig.rotation.set(0,0,0);legL.rotation.set(0,0,0);legR.rotation.set(0,0,0);child.position.y=0;
-      if(actionPose==='stop'){armR.rotation.z=2.62;armR.rotation.x=-.35;child.position.y=.025+Math.sin(t*5)*.025;}
-      else if(actionPose==='wait'){headRig.rotation.y=-.38+Math.sin(t*2.5)*.08;child.position.y=Math.sin(t*2)*.018;}
-      else if(actionPose==='look'){const scan=elapsed<.48?-.68:elapsed<.98?.68:elapsed<1.46?-.58:0;headRig.rotation.y=scan;child.rotation.y=scan*.12;}
-      else if(actionPose==='run'){armL.rotation.z=Math.sin(t*14)*.75-.15;armR.rotation.z=-Math.sin(t*14)*.75+.15;legL.rotation.x=Math.sin(t*14)*.8;legR.rotation.x=-Math.sin(t*14)*.8;child.position.y=Math.abs(Math.sin(t*14))*.045;}
+      if(actionPose==='stop'){armR.rotation.z=2.9;armR.rotation.x=-.48;armL.rotation.z=.22;child.position.y=.035+Math.abs(Math.sin(t*6))*.05;}
+      else if(actionPose==='wait'){armL.rotation.z=2.15+Math.sin(t*4)*.13;armR.rotation.z=-2.15-Math.sin(t*4)*.13;headRig.rotation.y=-.48+Math.sin(t*2.5)*.1;child.rotation.z=Math.sin(t*2)*.035;child.position.y=.03+Math.abs(Math.sin(t*4))*.035;}
+      else if(actionPose==='look'){const scan=elapsed<.48?-.78:elapsed<.98?.78:elapsed<1.46?-.68:0;headRig.rotation.y=scan;child.rotation.y=scan*.3;torso.rotation.y=scan*.22;}
+      else if(actionPose==='run'){armL.rotation.z=Math.sin(t*14)*1.05-.2;armR.rotation.z=-Math.sin(t*14)*1.05+.2;legL.rotation.x=Math.sin(t*14)*1.05;legR.rotation.x=-Math.sin(t*14)*1.05;child.position.y=Math.abs(Math.sin(t*14))*.07;}
       if(walking){
         walkProgress=Math.min(1,walkProgress+.0065);child.position.z=5.35-10.7*walkProgress;child.position.x=-.2+Math.sin(walkProgress*Math.PI)*.18;
-        armL.rotation.z=.25+Math.sin(t*8)*.28;armR.rotation.z=-.25-Math.sin(t*8)*.28;
-        legL.rotation.x=Math.sin(t*8)*.48;legR.rotation.x=-Math.sin(t*8)*.48;child.position.y=.025+Math.abs(Math.sin(t*8))*.025;
+        armL.rotation.z=.25+Math.sin(t*8)*.48;armR.rotation.z=-.25-Math.sin(t*8)*.48;
+        legL.rotation.x=Math.sin(t*8)*.72;legR.rotation.x=-Math.sin(t*8)*.72;child.position.y=.025+Math.abs(Math.sin(t*8))*.025;
         if(walkProgress>=1)advanceStage();
       }else if(actionPose==='idle'){headRig.rotation.y=Math.sin(t*1.4)*.045;child.position.y=Math.sin(t*2)*.012;}
       renderer.render(scene,camera);
