@@ -16,6 +16,7 @@
     canvas{display:block}
     .topbar{position:fixed;left:20px;right:20px;top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
     .brand,.score,.sound{pointer-events:auto;display:flex;align-items:center;gap:11px;border:1px solid #ffffffbd;background:#ffffffde;backdrop-filter:blur(14px);box-shadow:0 8px 24px #18416818;border-radius:20px;padding:10px 15px}
+    .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
     .brand-icon{width:42px;height:42px;display:grid;place-items:center;background:#fff1c2;border-radius:14px;font-size:24px}
     .brand strong{font-size:14px;line-height:1.1;display:block;letter-spacing:.02em}
     .brand small{font-size:11px;color:#64778a;display:block;margin-top:3px;font-weight:800}
@@ -23,38 +24,58 @@
     .score{font-weight:900;font-size:14px;color:#70500b}
     .sound{border:0;cursor:pointer;color:var(--ink);font-weight:900;font-size:13px}
     .sound:hover,.choice:hover{transform:translateY(-2px)}
-    .progress{position:fixed;top:83px;left:50%;transform:translateX(-50%);width:min(350px,42vw);height:11px;background:#ffffffa8;border:2px solid #fff;border-radius:99px;overflow:hidden;box-shadow:0 5px 16px #18416812}
+    .progress{position:fixed;top:82px;left:50%;transform:translateX(-50%);width:min(330px,34vw);height:10px;background:#ffffffa8;border:2px solid #fff;border-radius:99px;overflow:hidden;box-shadow:0 5px 16px #18416812;z-index:1}
     .progress-fill{height:100%;width:0;background:linear-gradient(90deg,#48c989,#a0dc58);border-radius:99px;transition:width .5s ease}
-    .panel{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(640px,calc(100% - 32px));padding:18px 20px 16px;border:1px solid #ffffffd6;border-radius:26px;background:#fffdf2ed;backdrop-filter:blur(16px);box-shadow:0 16px 45px #183e5a24;text-align:center}
-    .eyebrow{margin:0 auto 5px;color:#668098;font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:900}
-    h1{font-size:clamp(21px,3vw,29px);line-height:1.05;margin:3px 0 8px;letter-spacing:-.035em}
-    .prompt{margin:0 auto 14px;max-width:530px;color:#496278;font-size:14px;font-weight:800;line-height:1.42}
-    .choices{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-    .choice{min-height:48px;min-width:150px;padding:11px 18px;border:0;border-radius:15px;color:#fff;background:var(--blue);font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 5px 0 #1749b8;transition:transform .15s,filter .15s}
-    .choice:nth-child(2){background:#f2a629;box-shadow:0 5px 0 #c77a13}
-    .choice:nth-child(3){background:#28a96a;box-shadow:0 5px 0 #16824c}
-    .choice:focus-visible,.sound:focus-visible,.primary:focus-visible{outline:4px solid #ffc94d;outline-offset:3px}
-    .choice:active{transform:translateY(2px);box-shadow:0 3px 0 #1749b8}
-    .choice:disabled{opacity:.5;cursor:default;transform:none}
-    .feedback{min-height:21px;margin:11px 0 0;font-size:13px;font-weight:900;color:#18844f}
-    .hint{position:fixed;left:20px;bottom:20px;background:#ffffffc7;border-radius:13px;padding:8px 11px;color:#577187;font-size:11px;font-weight:800}
+    .panel{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(790px,calc(100% - 36px));padding:18px 22px 17px;border:1px solid #ffffffeb;border-radius:30px;background:#fffdf2ec;backdrop-filter:blur(18px);box-shadow:0 20px 55px #183e5a35;text-align:center;z-index:2}
+    .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:620px;margin:auto}
+    .choice{position:relative;min-height:156px;border:4px solid #ffffff;border-radius:28px;color:#17324d;background:linear-gradient(145deg,#d9f6e7,#8ed5aa);cursor:pointer;box-shadow:0 10px 0 #46966a,0 14px 28px #17416820;transition:transform .17s,filter .17s,box-shadow .17s;display:grid;place-items:center;overflow:hidden}
+    .choice::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 24% 14%,#ffffffc9,transparent 36%);pointer-events:none}
+    .choice:nth-child(2){background:linear-gradient(145deg,#ffe1d7,#ff9a82);box-shadow:0 10px 0 #d26352,0 14px 28px #17416820}
+    .choice svg{width:min(110px,34vw);height:110px;filter:drop-shadow(0 8px 4px #1937502b);z-index:1}
+    .choice .keycap{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:#ffffffde;color:#284159;font-size:20px;font-weight:1000;box-shadow:0 3px 8px #17324d24;z-index:2}
+    .choice:focus-visible,.sound:focus-visible,.primary:focus-visible{outline:5px solid #ffce4c;outline-offset:4px}
+    .choice:hover{transform:translateY(-4px);filter:saturate(1.12)}
+    .choice:active{transform:translateY(3px);box-shadow:0 5px 0 #46966a}
+    .choice:nth-child(2):active{box-shadow:0 5px 0 #d26352}
+    .choice:disabled{opacity:.58;cursor:default;transform:none}
+    .feedback{position:absolute!important}
+    .signal-guide{position:fixed;z-index:1;right:clamp(22px,5vw,76px);top:clamp(106px,17vh,154px);width:146px;height:326px;display:flex;align-items:center;flex-direction:column;filter:drop-shadow(0 18px 20px #152d4045);pointer-events:none}
+    .signal-cap{width:158px;height:28px;border-radius:18px 18px 5px 5px;background:linear-gradient(180deg,#536477,#253649);border:3px solid #8a9aab;position:relative;z-index:2}
+    .signal-casing{width:126px;height:258px;padding:16px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-around;border:6px solid #8797a5;border-radius:34px;background:linear-gradient(105deg,#526579 0%,#253648 33%,#172838 72%,#34485c 100%);box-shadow:inset 6px 0 9px #ffffff25,inset -8px 0 10px #08162365}
+    .signal-lens{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 34% 28%,#63717b,#283644 67%,#1a2732);border:4px solid #182632;box-shadow:inset 0 5px 9px #ffffff29,0 5px 10px #07152175;transition:filter .25s,box-shadow .25s,transform .25s}
+    .signal-lens::after{content:'';width:49px;height:49px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#626a70,#343d45 72%,#242d35);box-shadow:inset 0 -5px 9px #09131b70;transition:all .25s}
+    .signal-lens.red.lit::after{background:radial-gradient(circle at 34% 28%,#fff0df,#ff534f 38%,#d9172a 78%);box-shadow:0 0 22px 8px #ff343d99,inset 0 3px 7px #fff9}
+    .signal-lens.yellow.lit::after{background:radial-gradient(circle at 34% 28%,#fff8d3,#ffdb46 40%,#ed9717 78%);box-shadow:0 0 24px 8px #ffcc3999,inset 0 3px 7px #fff9}
+    .signal-lens.green.lit::after{background:radial-gradient(circle at 34% 28%,#e5ffe9,#42e078 40%,#13954a 78%);box-shadow:0 0 24px 8px #31df7c99,inset 0 3px 7px #fff9}
+    .signal-guide .signal-lens.lit{transform:scale(1.08);filter:brightness(1.2)}
+    .signal-post{width:30px;height:70px;background:linear-gradient(90deg,#536477,#263849 50%,#172838);border:3px solid #7d8b98;border-radius:0 0 9px 9px}
+    .signal-foot{width:110px;height:19px;background:linear-gradient(#7d8c98,#364657);border-radius:50%;margin-top:-4px}
+    .outcome{position:absolute;left:50%;top:-37px;transform:translate(-50%,10px) scale(.5);opacity:0;font-size:48px;transition:all .25s;filter:drop-shadow(0 6px 5px #17324d44)}
+    .outcome.show{opacity:1;transform:translate(-50%,0) scale(1)}
+    .finish-mark{display:none;font-size:92px;line-height:1;margin:0 0 12px;filter:drop-shadow(0 8px 4px #17324d30)}
+    .finish-mark.show{display:block}
+    .score{padding:8px 12px;min-width:80px;justify-content:center;color:#9b7014;font-size:21px;letter-spacing:2px}
+    .sound{width:46px;height:46px;justify-content:center;padding:0;font-size:21px}
     .overlay[hidden]{display:none}
-    .overlay{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#15334a45;backdrop-filter:blur(7px);z-index:4}
-    .card{width:min(510px,100%);padding:32px 30px 28px;text-align:center;background:var(--paper);border-radius:30px;box-shadow:0 25px 80px #102d4a4d;border:2px solid #fff}
-    .hero{font-size:53px;line-height:1;margin-bottom:10px}
-    .card h2{font-size:clamp(27px,5vw,36px);line-height:1.05;letter-spacing:-.04em;margin:8px 0 12px}
-    .card p{color:#536b7d;font-size:15px;font-weight:800;line-height:1.55;margin:0 auto 19px}
-    .rule-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 21px}
-    .rule{background:#f0f7fa;border-radius:15px;padding:11px 6px;font-size:12px;font-weight:900}
-    .rule b{display:block;font-size:21px;margin-bottom:3px}
-    .primary{border:0;border-radius:16px;padding:14px 25px;background:#2864e8;color:white;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 5px 0 #1749b8}
-    .primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
-    .small-note{margin-top:13px!important;margin-bottom:0!important;font-size:11px!important;color:#7c8f9d!important}
-    @media(max-width:600px){
-      .topbar{left:10px;right:10px;top:10px}.brand{padding:7px 9px;gap:7px;border-radius:16px}.brand-icon{width:35px;height:35px;font-size:21px}.brand strong{font-size:12px}.brand small{font-size:9px}.score{padding:9px 10px;font-size:12px}.sound{padding:10px 11px;font-size:12px}.progress{top:65px}
-      .panel{bottom:max(10px,env(safe-area-inset-bottom));padding:14px 13px 10px;border-radius:22px}.prompt{font-size:13px;margin-bottom:10px}.choice{min-width:calc(50% - 7px);flex:1;font-size:13px;padding:10px 9px}.hint{display:none}.feedback{margin-top:8px}
-      .card{padding:25px 19px 21px}.hero{font-size:44px}
+    .overlay{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#15334a55;backdrop-filter:blur(8px);z-index:5}
+    .card{width:min(480px,100%);padding:34px 28px;text-align:center;background:var(--paper);border-radius:34px;box-shadow:0 25px 80px #102d4a55;border:2px solid #fff}
+    .hero{font-size:60px;line-height:1;margin-bottom:20px}
+    .intro-flow{display:flex;justify-content:center;align-items:center;gap:12px;margin:22px 0 26px}
+    .intro-step{width:94px;height:106px;border-radius:24px;background:linear-gradient(145deg,#edf7fc,#dcecf5);display:grid;place-items:center;box-shadow:inset 0 2px 4px #fff,0 6px 13px #26455a14}
+    .intro-step svg{width:70px;height:74px;filter:drop-shadow(0 4px 3px #17324d20)}
+    .flow-arrow{font-size:27px;color:#7b91a2;font-weight:900}
+    .primary{width:86px;height:78px;border:0;border-radius:26px;background:linear-gradient(145deg,#4988ff,#2458d6);color:white;font-weight:1000;font-size:32px;cursor:pointer;box-shadow:0 8px 0 #1749b8,0 13px 25px #16408030}
+    .primary:hover{filter:brightness(1.08);transform:translateY(-2px)}
+    .primary:active{transform:translateY(3px);box-shadow:0 4px 0 #1749b8}
+    @media(max-width:700px){
+      .topbar{left:10px;right:10px;top:10px}.brand{padding:7px 9px;gap:7px;border-radius:16px}.brand-icon{width:35px;height:35px;font-size:21px}.brand strong{font-size:12px}.brand small{font-size:9px}.score{padding:7px 9px;min-width:65px;font-size:17px}.sound{width:39px;height:39px;font-size:18px}.progress{top:63px;width:38vw}
+      .signal-guide{top:83px;left:50%;right:auto;transform:translateX(-50%) scale(.66);transform-origin:top center;height:218px}
+      .panel{bottom:max(10px,env(safe-area-inset-bottom));padding:12px 12px 13px;border-radius:24px;width:calc(100% - 20px)}.choices{gap:10px}.choice{min-height:clamp(95px,19vh,132px);border-width:3px;border-radius:22px}.choice svg{width:86px;height:82px}.choice .keycap{width:30px;height:30px;right:8px;top:8px;font-size:17px}
+      .outcome{font-size:38px;top:-30px}.finish-mark{font-size:60px;margin-bottom:6px}
+      .card{padding:25px 19px}.hero{font-size:48px}.intro-flow{gap:7px;margin:16px 0 20px}.intro-step{width:75px;height:84px}.intro-step svg{width:57px;height:61px}.flow-arrow{font-size:20px}.primary{width:74px;height:68px}
     }
+    @media(max-height:680px) and (min-width:701px){.signal-guide{transform:scale(.78);transform-origin:top right;top:105px}.choice{min-height:125px}.panel{padding:12px 18px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
@@ -62,26 +83,30 @@
   <div id="scene" aria-hidden="true"></div>
   <header class="topbar">
     <div class="brand"><span class="brand-icon">🚸</span><span><strong>TRAFİK DEDEKTİFLERİ</strong><small>GÜVENLİ GEÇİŞ GÖREVİ</small></span></div>
-    <div class="top-actions"><div class="score" id="score">⭐ 0 yıldız</div><button class="sound" id="sound" type="button" aria-label="Sesi aç">🔊 Ses aç</button></div>
+    <div class="top-actions"><div class="score" id="score" role="status" aria-label="0 yıldız">☆ ☆ ☆ ☆</div><button class="sound" id="sound" type="button" aria-label="Sesi aç">🔊</button></div>
   </header>
   <div class="progress" aria-label="Görev ilerlemesi"><div class="progress-fill" id="progress"></div></div>
+  <aside class="signal-guide" role="img" aria-label="Üç renkli trafik lambası; yanan ışığa bak">
+    <div class="signal-cap"></div><div class="signal-casing"><span class="signal-lens red lit" id="guide-red"></span><span class="signal-lens yellow" id="guide-yellow"></span><span class="signal-lens green" id="guide-green"></span></div><div class="signal-post"></div><div class="signal-foot"></div>
+  </aside>
   <section class="panel" aria-live="polite">
-    <p class="eyebrow" id="eyebrow">GÖREV 1 / 4</p>
-    <h1 id="title">Işık kırmızı!</h1>
-    <p class="prompt" id="prompt">Kaldırım çizgisindesin. Şimdi ne yaparsın?</p>
+    <p class="sr-only" id="eyebrow">Görev 1</p><h1 class="sr-only" id="title">Işık kırmızı</h1><p class="sr-only" id="prompt">Kırmızı ışıkta kaldırımda bekle</p>
+    <div class="finish-mark" id="finishMark" aria-hidden="true">🏆</div>
     <div class="choices" id="choices"></div>
-    <p class="feedback" id="feedback"></p>
+    <p class="sr-only" id="feedback" aria-live="polite"></p>
+    <div class="outcome" id="outcome" aria-hidden="true"></div>
   </section>
-  <div class="hint">İpucu: Klavyede 1, 2 veya 3 tuşlarını da kullanabilirsin.</div>
   <div class="overlay" id="welcome">
     <div class="card">
-      <div class="hero">🕵️‍♀️ 🚦</div>
-      <p class="eyebrow">OKUL YOLU MACERASI</p>
-      <h2>Trafik Dedektifleri</h2>
-      <p>Minik dedektif, okula güvenle ulaşmak için ipuçlarını izle! Işıkları tanı, yolu kontrol et ve yaya geçidinden güvenle yürü.</p>
-      <div class="rule-grid"><div class="rule"><b>🔴</b>Dur ve bekle</div><div class="rule"><b>🟡</b>Beklemeyi sürdür</div><div class="rule"><b>🟢</b>Kontrol et, sonra yürü</div></div>
-      <button class="primary" id="start" type="button">Maceraya başla ✨</button>
-      <p class="small-note">Bir yetişkinle birlikte oynamak ve gerçek yolda yetişkinin elini tutmak güvenlidir.</p>
+      <div class="hero" aria-hidden="true">🚸</div><h2 class="sr-only">Güvenli geçiş oyunu</h2>
+      <div class="intro-flow" aria-hidden="true">
+        <div class="intro-step"><span class="signal-lens red lit"></span><span class="sr-only">Kırmızı ışıkta dur</span></div>
+        <span class="flow-arrow">→</span>
+        <div class="intro-step"><svg viewBox="0 0 100 100"><circle cx="50" cy="23" r="12" fill="#f3bd91"/><path d="M43 38h14l8 25-6 4-6-15v26H43V52l-8 15-6-3 10-22z" fill="#2864e8"/><path d="M64 43v20M72 43v20" stroke="#efad42" stroke-width="6" stroke-linecap="round"/></svg></div>
+        <span class="flow-arrow">→</span>
+        <div class="intro-step"><svg viewBox="0 0 100 100"><path d="M12 51q38-42 76 0-38 42-76 0z" fill="#bfeeff" stroke="#2864e8" stroke-width="6"/><circle cx="50" cy="51" r="13" fill="#2864e8"/><path d="M18 18l12 8M82 18 70 26" stroke="#43ae70" stroke-width="7" stroke-linecap="round"/></svg></div>
+      </div>
+      <button class="primary" id="start" type="button" aria-label="Oyuna başla">▶</button>
     </div>
   </div>
   <script type="module">
@@ -157,13 +182,21 @@
     }
     house(-8,-9,'#fff0cf',true); house(7,-10,'#f8b9a6'); house(-11,10,'#c6e7f4'); house(10,10,'#ffe29a');
 
+    function branchBetween(parent,a,b,r1,r2,material){
+      const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start);
+      const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,delta.length(),10),material);
+      mesh.position.copy(start.add(end).multiplyScalar(.5));mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());mesh.castShadow=true;parent.add(mesh);return mesh;
+    }
     function tree(x,z,s=1){
-      const g=new THREE.Group(); scene.add(g); g.position.set(x,0,z); g.scale.setScalar(s);
-      cylinder(.2,.28,1.4,mat('#9a6c43'),0,.7,0,g);
-      const leaves=mat('#4eae70');
-      const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,1),leaves);
-      crown.position.set(0,1.75,0); crown.castShadow=true; g.add(crown);
-      ball(.55,mat('#7bc879'),-.42,2.18,.12,g); ball(.52,mat('#64b96e'),.45,2.15,-.1,g);
+      const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);g.scale.setScalar(s);
+      const bark=mat('#815635'),barkLight=mat('#a97849');
+      const trunk=cylinder(.19,.34,2.15,bark,0,1.075,0,g,14);trunk.material=bark;
+      for(let i=0;i<4;i++){const a=i*Math.PI/2;branchBetween(g,[0,1.2,0],[Math.cos(a)*.43,1.88,Math.sin(a)*.43],.11,.18,barkLight);}
+      for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const root=cylinder(.07,.22,.42,barkLight,Math.cos(a)*.22,.2,Math.sin(a)*.22,g,9);root.rotation.z=Math.cos(a)*.32;root.rotation.x=Math.sin(a)*.32;}
+      const palette=['#398c52','#49a660','#5bb86a','#70c675','#32834d','#8acb70'];
+      const clusters=[[0,2.45,0,1.05,1.03,1.02],[-.62,2.22,.18,.7,.68,.72],[.62,2.25,-.12,.74,.72,.76],[.12,2.82,.38,.7,.72,.72],[-.24,2.7,-.48,.68,.71,.72],[.54,2.68,.42,.62,.68,.65],[-.72,2.55,-.2,.52,.58,.59],[.04,2.1,.63,.56,.55,.5]];
+      clusters.forEach((p,i)=>{const leaf=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mat(palette[i%palette.length],.92));leaf.position.set(p[0],p[1],p[2]);leaf.scale.set(p[3],p[4],p[5]);leaf.castShadow=true;leaf.receiveShadow=true;g.add(leaf);});
+      const crownGlow=new THREE.Mesh(new THREE.SphereGeometry(.22,14,10),mat('#b4e77d'));crownGlow.position.set(-.3,2.95,.3);g.add(crownGlow);
     }
     for(const [x,z,s] of [[-7,5.2,1],[-10,1,1.2],[7,5.2,1],[10,1,1.15],[-6,-7,1],[7,-7,1.15]]) tree(x,z,s);
     // Little flower patches make the waiting sidewalk easy to see.
@@ -177,13 +210,33 @@
     // Three friendly moving cars, always kept away from the zebra stripes.
     const cars=[];
     function car(color,z,speed,offset){
-      const g=new THREE.Group(); scene.add(g);
-      box(2.1,.6,1.18,mat(color),0,.55,0,g);
-      box(1.08,.48,1.03,mat('#c9eff9'),-.15,1.04,0,g);
-      box(.38,.15,1.08,mat('#ffe9a6'),1.08,.52,0,g);
-      for(const x of [-.65,.68]) for(const zz of [-.61,.61]) cylinder(.23,.23,.13,darkMat,x,.27,zz,g,12).rotation.x=Math.PI/2;
-      g.position.set(offset,0,z); cars.push({group:g,speed,z,offset,stopped:false,phase:0});
-      return g;
+      const g=new THREE.Group();scene.add(g);
+      const paint=mat(color,.36),glass=mat('#9ed8eb',.25),rubber=mat('#1c2832',.96),chrome=mat('#b7c5cc',.32);
+      box(2.45,.42,1.26,paint,0,.48,0,g);
+      box(2.05,.33,1.34,paint,-.03,.76,0,g);
+      box(.82,.43,1.12,paint,.64,.91,0,g);
+      box(.94,.34,.94,glass,.61,1.13,0,g);
+      const windshield=box(.055,.38,.94,glass,1.03,1.1,0,g);windshield.rotation.z=-.18;
+      const rearGlass=box(.055,.34,.92,glass,.1,1.14,0,g);rearGlass.rotation.z=.25;
+      for(const side of [-1,1]){
+        box(.67,.31,.035,glass,.55,1.12,side*.574,g);
+        box(.43,.3,.035,glass,.05,1.12,side*.574,g);
+        box(.45,.08,.045,chrome,.1,.91,side*.61,g);
+        for(const wx of [-.72,.72]){
+          const tire=cylinder(.29,.29,.2,rubber,wx,.3,side*.65,g,20);tire.rotation.x=Math.PI/2;
+          const rim=cylinder(.16,.16,.215,chrome,wx,.3,side*.65,g,16);rim.rotation.x=Math.PI/2;
+          const hub=ball(.1,mat('#718895',.3),wx,.3,side*.77,g);hub.scale.set(1,1,.35);
+        }
+      }
+      box(.12,.24,1.24,chrome,1.2,.42,0,g);
+      box(.1,.2,1.24,chrome,-1.2,.43,0,g);
+      for(const side of [-1,1]){
+        const lamp=ball(.12,mat('#fff1be',.3),1.14,.61,side*.43,g);lamp.material.emissive=new THREE.Color('#ffce70');lamp.material.emissiveIntensity=.25;
+        const tail=box(.08,.18,.22,mat('#ef4848'),-1.19,.59,side*.43,g);tail.material.emissive=new THREE.Color('#c61f2d');tail.material.emissiveIntensity=.25;
+      }
+      box(.08,.34,.06,chrome,-.33,.79,.67,g);
+      box(.08,.34,.06,chrome,-.33,.79,-.67,g);
+      g.position.set(offset,0,z);cars.push({group:g,speed,z,offset,stopped:false,phase:0});return g;
     }
     car('#f5a737',-1.65,.85,-9);
     car('#52a8e0',1.65,-.72,8);
@@ -220,6 +273,7 @@
         lamp.material.emissiveIntensity=active?2.1:.15;
         lamp.scale.setScalar(active?1.1:1);
       });
+      ['#guide-red','#guide-yellow','#guide-green'].forEach((id,i)=>$(id).classList.toggle('lit',i===color));
     }
     let stage=0, stars=0, walking=false, walkProgress=0, soundOn=false, audio;
     const titles=['Işık kırmızı!','Işık sarı!','Yaya ışığı yeşil!','Yol kontrolü tamam!'];
@@ -229,11 +283,18 @@
       'Yaya ışığı yeşil yandı. Karşıya geçmeden önce ne yapmalısın?',
       'Sola–sağa–sola baktın. Arabalar da durdu. Nasıl geçersin?'
     ];
+    const icons={
+      wait:'<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="24" r="15" fill="#f3bd91"/><path d="M44 42h32l13 36-9 5-13-24v40H53V59L40 83l-9-5z" fill="#2864e8"/><path d="M91 28v29M101 28v29M86 38h20" stroke="#ef574d" stroke-width="7" stroke-linecap="round"/><path d="M24 104h72" stroke="#7bb46a" stroke-width="6" stroke-linecap="round"/></svg>',
+      run:'<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="72" cy="20" r="14" fill="#f3bd91"/><path d="M59 37l-20 20 19 12 19-16 16 4 3-10-24-8z" fill="#f18455"/><path d="M48 57L25 77l-12-2-2 10 19 8 29-22M58 68l-2 26-20 12 7 8 26-13 6-25M75 47l25 9 12 14 6-6-11-19-29-14" fill="none" stroke="#34506a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 47h22M18 36h15" stroke="#9fb2bf" stroke-width="5" stroke-linecap="round"/></svg>',
+      look:'<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M12 61q48-53 96 0-48 53-96 0z" fill="#c6f0ff" stroke="#2872d7" stroke-width="7"/><circle cx="60" cy="61" r="17" fill="#2f6eb8"/><circle cx="65" cy="56" r="6" fill="#fff"/><path d="M16 21h25M16 21l9-9M16 21l9 9M104 21H79M104 21l-9-9M104 21l-9 9" fill="none" stroke="#42a66a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      walk:'<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M9 98h102M18 89h84M27 80h66" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="63" cy="20" r="13" fill="#f3bd91"/><path d="M55 36h18l9 31-9 4-9-17-3 19H47l4-28-12 17-9-6 18-24z" fill="#3da96a"/><path d="M50 72l-9 26M66 72l18 24" stroke="#35516a" stroke-width="10" stroke-linecap="round"/></svg>',
+      trophy:'<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M38 18h44v21c0 24-10 37-22 37S38 63 38 39z" fill="#ffca43" stroke="#d78f1c" stroke-width="6"/><path d="M39 29H18v10c0 18 10 27 26 26M81 29h21v10c0 18-10 27-26 26" fill="none" stroke="#d78f1c" stroke-width="8" stroke-linecap="round"/><path d="M60 77v17M41 101h38" stroke="#a46a25" stroke-width="8" stroke-linecap="round"/><path d="M60 30l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#fff5c4"/></svg>'
+    };
     const options=[
-      [{label:'Dur ve kaldırımda bekle',ok:true},{label:'Hemen yola çık',ok:false}],
-      [{label:'Beklemeyi sürdür, yolu izle',ok:true},{label:'Hızlıca koş',ok:false}],
-      [{label:'Sola–sağa–sola bak',ok:true},{label:'Yeşil yandı, hemen yürü',ok:false}],
-      [{label:'Yaya geçidinden yürüyerek geç',ok:true},{label:'Koşarak aralardan geç',ok:false}]
+      [{label:'Kaldırımda dur ve bekle',icon:icons.wait,ok:true},{label:'Koşarak yola çık',icon:icons.run,ok:false}],
+      [{label:'Bekle ve ışığı izle',icon:icons.wait,ok:true},{label:'Koş',icon:icons.run,ok:false}],
+      [{label:'Sola, sağa, tekrar sola bak',icon:icons.look,ok:true},{label:'Kontrol etmeden yürü',icon:icons.walk,ok:false}],
+      [{label:'Yaya geçidinden yürü',icon:icons.walk,ok:true},{label:'Koşarak geç',icon:icons.run,ok:false}]
     ];
     const $=s=>document.querySelector(s);
     function chirp(freq=660,duration=.11){
@@ -246,46 +307,45 @@
         osc.connect(gain).connect(audio.destination); osc.start(); osc.stop(audio.currentTime+duration);
       }catch(e){}
     }
+    function drawStars(){
+      const el=$('#score');el.innerHTML='';el.setAttribute('aria-label',stars+' yıldız');
+      for(let i=0;i<4;i++){const star=document.createElement('span');star.setAttribute('aria-hidden','true');star.textContent=i<stars?'★':'☆';el.appendChild(star);}
+    }
     function renderStage(){
-      $('#eyebrow').textContent=stage<4?'GÖREV '+(stage+1)+' / 4':'MACERA TAMAMLANDI';
+      $('#eyebrow').textContent=stage<4?'Görev '+(stage+1)+' / 4':'Macera tamamlandı';
       $('#title').textContent=stage<4?titles[stage]:'Harika iş, güvenli yol arkadaşı!';
       $('#prompt').textContent=stage<4?prompts[stage]:'Dört güvenli geçiş adımını da tamamladın!';
-      $('#feedback').textContent='';
-      $('#progress').style.width=(stage/4*100)+'%';
-      $('#score').textContent='⭐ '+stars+' yıldız';
-      setSignal(Math.min(stage,2));
-      const wrap=$('#choices'); wrap.innerHTML='';
+      $('#feedback').textContent='';$('#outcome').classList.remove('show');
+      $('#progress').style.width=(stage/4*100)+'%';drawStars();setSignal(Math.min(stage,2));
+      const wrap=$('#choices');wrap.innerHTML='';
+      $('#finishMark').classList.toggle('show',stage>=4);
       if(stage<4){
         options[stage].forEach((answer,index)=>{
-          const btn=document.createElement('button'); btn.type='button'; btn.className='choice';
-          btn.textContent=(index+1)+'. '+answer.label;
-          btn.addEventListener('click',()=>choose(answer.ok)); wrap.appendChild(btn);
+          const btn=document.createElement('button');btn.type='button';btn.className='choice';btn.setAttribute('aria-label',answer.label);btn.innerHTML=answer.icon+'<span class="keycap" aria-hidden="true">'+(index+1)+'</span>';
+          btn.addEventListener('click',()=>choose(answer.ok));wrap.appendChild(btn);
         });
       }else{
         $('#progress').style.width='100%';
-        const btn=document.createElement('button'); btn.type='button'; btn.className='primary';
-        btn.textContent='Yeniden oyna ↻'; btn.addEventListener('click',restart); wrap.appendChild(btn);
+        const btn=document.createElement('button');btn.type='button';btn.className='primary';btn.setAttribute('aria-label','Yeniden oyna');btn.innerHTML=icons.trophy;btn.addEventListener('click',restart);wrap.appendChild(btn);
       }
     }
     function choose(ok){
       if(stage>=4||walking) return;
-      const feedback=$('#feedback');
+      const feedback=$('#feedback'),mark=$('#outcome');
       if(!ok){
-        feedback.style.color='#cc654b';
-        feedback.textContent=['Kaldırımda durmak güvenlidir. Bir kez daha düşün!','Sarı ışıkta da beklemeliyiz. Tekrar deneyelim!','Yeşil ışıkta bile önce yolu kontrol ederiz.','Yaya geçidinden yürüyerek geçmek güvenlidir.'][stage];
-        chirp(260,.14); return;
+        feedback.textContent=['Kaldırımda beklemek güvenli.','Sarı ışıkta beklemeyi sürdür.','Önce sola, sağa ve tekrar sola bak.','Yaya geçidinden yürüyerek geç.'][stage];
+        mark.textContent='👀';mark.classList.add('show');chirp(260,.14);return;
       }
-      stars++; chirp(760,.12); feedback.style.color='#18844f';
-      feedback.textContent=['Doğru! Kaldırımda bekliyoruz.','Aferin! Işığı ve yolu izlemeyi sürdürüyoruz.','Harika kontrol! Sola, sağa ve tekrar sola baktık.','Güvenli geçiş tamam!'][stage];
+      stars++;chirp(760,.12);feedback.textContent=['Dur ve bekle.','Beklemeyi sürdür.','Sola, sağa, tekrar sola bak.','Yaya geçidinden yürü.'][stage];mark.textContent='⭐';mark.classList.add('show');
       if(stage===2){ cars.forEach(c=>c.stopped=true); }
       if(stage===3){
         walking=true; walkProgress=0;
-        feedback.textContent='Yavaşça yürü… Yaya geçidini kullan!';
+        feedback.textContent='Yaya geçidinden yürü.';
         $('#choices').querySelectorAll('button').forEach(b=>b.disabled=true);
       }else{
         stage++; setTimeout(renderStage,1050);
       }
-      $('#score').textContent='⭐ '+stars+' yıldız';
+      drawStars();
     }
     function restart(){
       stage=0; stars=0; walking=false; walkProgress=0;
@@ -295,18 +355,13 @@
     }
     function advanceStage(){
       stage=4; walking=false; cars.forEach(c=>c.stopped=false);
-      $('#progress').style.width='100%'; $('#eyebrow').textContent='MACERA TAMAMLANDI';
-      $('#title').textContent='Harika iş, güvenli yol arkadaşı!';
-      $('#prompt').textContent='Işıklara uydun, yolu kontrol ettin ve yaya geçidini kullandın. ⭐';
-      $('#feedback').textContent='Kırmızıda dur • Sarıda bekle • Yeşilde kontrol et • Güvenliyse yürü';
+      $('#progress').style.width='100%';$('#eyebrow').textContent='Macera tamamlandı';$('#title').textContent='Harika iş!';$('#prompt').textContent='Güvenli geçiş tamamlandı.';$('#feedback').textContent='';
       renderStage();
-      $('#feedback').textContent='Kırmızıda dur • Sarıda bekle • Yeşilde kontrol et • Güvenliyse yürü';
       chirp(880,.22);
     }
     $('#start').addEventListener('click',()=>{$('#welcome').hidden=true;$('#welcome').style.display='none';renderStage();});
     $('#sound').addEventListener('click',()=>{
-      soundOn=!soundOn; $('#sound').textContent=soundOn?'🔈 Ses açık':'🔊 Ses kapalı';
-      $('#sound').setAttribute('aria-label',soundOn?'Sesi kapat':'Sesi aç'); chirp(620);
+      soundOn=!soundOn;$('#sound').textContent=soundOn?'🔈':'🔊';$('#sound').setAttribute('aria-label',soundOn?'Sesi kapat':'Sesi aç');chirp(620);
     });
     document.addEventListener('keydown',e=>{
       if($('#welcome').hidden&&['1','2','3'].includes(e.key)){
