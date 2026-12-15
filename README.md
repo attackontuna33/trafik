@@ -15,7 +15,7 @@ Three.js ve yazı tipi CDN üzerinden yüklenir; oyun için internet bağlantıs
 3. Yeşil yaya ışığında bile önce sola, sağa ve tekrar sola bak.
 4. Araçların durduğunu kontrol et; güvenliyse yaya geçidinden yürüyerek geç.
 
-Yanlış seçimde oyun güvenli davranışı hatırlatır ve yeniden deneme fırsatı verir. Doğru adımlar yıldız kazandırır. Klavyede 1, 2, 3 tuşları cevap seçeneklerini seçer.
+Sorular ve cevaplar yazı yerine büyük görsel hareketlerle sunulur. Çocuk, yanan büyük trafik lambasını izleyip ekrandaki resimli düğmeye dokunur; 1 ve 2 tuşları da çalışır. Doğru adımlar yıldız kazandırır; yanlış seçimde yeniden deneme fırsatı verir.
 
 ## Ders planıyla bağlantı
 
