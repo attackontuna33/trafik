@@ -337,7 +337,7 @@
       });
       ['#guide-red','#guide-yellow','#guide-green'].forEach((id,i)=>$(id).classList.toggle('lit',i===color));
     }
-    let stage=0,stars=0,walking=false,walkProgress=0,walkStartZ=5.3,stopMotion=null,soundOn=false,audio,actionPose='idle',poseAt=performance.now(),acting=false,wrongMotion=null,lastFrame=performance.now();
+    let stage=0,stars=0,walking=false,walkProgress=0,walkStartZ=5.3,stopMotion=null,waitingForCars=false,lookStarted=0,soundOn=false,audio,actionPose='idle',poseAt=performance.now(),acting=false,wrongMotion=null,lastFrame=performance.now();
     function setPose(name){actionPose=name;poseAt=performance.now();}
     function setChoiceButtonsDisabled(disabled){$('#choices').querySelectorAll('button.choice').forEach(b=>b.disabled=disabled);}
     const titles=['Işık kırmızı!','Işık sarı!','Yaya ışığı yeşil!','Yol kontrolü tamam!'];
@@ -422,21 +422,20 @@
         setTimeout(()=>{stage=2;acting=false;setPose('idle');renderStage();},1650);
       }else if(answerStage===2){
         setPose('look');
-        cars.forEach(c=>{c.shouldStop=true;});
-        setTimeout(()=>{stage=3;acting=false;setPose('idle');renderStage();},2350);
+        cars.forEach(c=>{c.shouldStop=true;});waitingForCars=true;lookStarted=performance.now();
       }else{
         walking=true;walkProgress=0;walkStartZ=child.position.z;setPose('walk');
         feedback.textContent='Yaya geçidinden yürü.';
       }
     }
     function restart(){
-      stage=0;stars=0;walking=false;walkProgress=0;walkStartZ=5.3;acting=false;wrongMotion=null;stopMotion=null;
+      stage=0;stars=0;walking=false;walkProgress=0;walkStartZ=5.3;acting=false;wrongMotion=null;stopMotion=null;waitingForCars=false;
       child.position.set(0,0,5.3);child.rotation.set(0,0,0);headRig.rotation.set(0,0,0);setPose('idle');
       cars.forEach(c=>{c.shouldStop=false;c.stopped=false;});
       setSignal(0);renderStage();
     }
     function advanceStage(){
-      stage=4;walking=false;acting=false;stopMotion=null;wrongMotion=null;
+      stage=4;walking=false;acting=false;stopMotion=null;wrongMotion=null;waitingForCars=false;
       child.rotation.y=0;setPose('celebrate');
       cars.forEach(c=>{c.shouldStop=false;c.stopped=false;});
       $('#progress').style.width='100%';$('#eyebrow').textContent='Macera tamamlandı';
@@ -482,6 +481,12 @@
         c.phase+=c.speed*dt;
       }
       for(const w of wheelRigs)w.wheel.rotation.z-=w.direction*3.2*dt;
+      if(waitingForCars&&(now-lookStarted)>2300){
+        const safe=c=>c.stopped||(c.direction>0?c.group.position.x>6.2:c.group.position.x< -6.2);
+        if(cars.every(safe)){
+          waitingForCars=false;stage=3;acting=false;setPose('idle');renderStage();
+        }
+      }
 
       lamps.forEach((lamp,i)=>{if(i===stage&&stage<3)lamp.scale.setScalar(1.08+Math.sin(t*3)*.025);});
       armL.shoulder.rotation.set(0,0,0);armR.shoulder.rotation.set(0,0,0);
