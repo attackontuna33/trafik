@@ -252,6 +252,7 @@
       $('#feedback').textContent='';
       $('#progress').style.width=(stage/4*100)+'%';
       $('#score').textContent='⭐ '+stars+' yıldız';
+      setSignal(Math.min(stage,2));
       const wrap=$('#choices'); wrap.innerHTML='';
       if(stage<4){
         options[stage].forEach((answer,index)=>{
