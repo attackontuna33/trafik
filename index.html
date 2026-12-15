@@ -664,7 +664,7 @@ function confetti(dt){
  }
 }
 // Low shelves and a tiny basket celebrate arrival at the fruit market.
-const prize=group(scene,1.27,.14,endZ);
+const prize=group(scene,1.04,.14,endZ);
 block(prize,'#d88632',0,.36,0,.92,.61,.71,.07);
 for(let j=0;j<3;j++)block(prize,'#ffce65',0,.21+j*.18,.36,.93,.104,.04,.02);
 curve(prize,wood,[[-.43,.6,0],[-.35,1.05,0],[0,1.23,0],[.35,1.05,0],[.43,.6,0]],.042);
@@ -674,10 +674,14 @@ for(const s of sides){
  oval(prize,'#ffaf21',s*.2,.758,-.169,.184);
 }
 bake(prize);shadow(prize,0,.01,0,1.62,1);
-const track=group(studio);
-block(track,'#69869e',0,-.054,0,8,.064,1.7);
-for(let i=-8;i<=8;i++)block(track,milk,i*.52,-.015,0,.268,.018,1.51);
-bake(track);
+// Keep the miniature zebra crossing inside the curved edge of each card.
+const ribbon=texture(768,128,c=>{
+ c.fillStyle='#586f87';c.beginPath();c.roundRect(0,0,768,128,62);c.fill();
+ c.fillStyle='#fffdf4';
+ for(let i=0;i<7;i++)c.fillRect(54+102*i,12,49,104);
+});
+const track=plane(studio,ribbon,0,-.021,0,3.6,1.47);
+track.rotation.x=-PI/2;track.renderOrder=-1;
 const dirHint=document.createElement('div');
 dirHint.style.cssText='position:fixed;pointer-events:none;background:#ffcf35;border:3px solid white;box-shadow:0 4px 0 #8b541c55;color:#4d330a;width:clamp(27px,5.2vh,50px);padding:6px;border-radius:50%;';
 dirHint.innerHTML='<svg viewBox="0 0 44 44"><path d="M5 22h33M22 6l16 16-16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/></svg>';
@@ -773,7 +777,8 @@ function clips(t){
   let turn=0,hand=0,yaw=.15,pace=0;
   const full=opening?3.02:3.15,span=full*w/h;
   track.visible=walk||run;
-  track.position.x=-(clip*(run?2.6:1.06))%.52;
+  track.scale.x=Math.min(span*.68,4.5);
+  track.position.x=compact?0:-span*.064;
   const travelWidth=Math.max(.28,Math.min(1.76,span*.55-1.33));
   let dx=compact?0:-span*.094;
   if(opening)hand=1;
@@ -807,7 +812,7 @@ function frame(now){
  act(dt,time);clips(time);confetti(dt);
  const active=flow==='drive'||flow==='brake'||flow==='approach'||mode!=='choice'||age<.65;
  if(resized||time-drawnAt>=(active?(slowDevice?.031:.015):.065)){
-  renderer.shadowMap.needsUpdate=resized||active||step===5;
+  renderer.shadowMap.needsUpdate=resized||active||step===5||phaseAge<.13;
   renderer.render(scene,camera);drawnAt=time;
   $('loading').hidden=true;
  }
