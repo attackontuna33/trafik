@@ -31,10 +31,8 @@
     .choice{position:relative;min-height:124px;border:4px solid #ffffff;border-radius:28px;color:#17324d;background:linear-gradient(145deg,#d9f6e7,#8ed5aa);cursor:pointer;box-shadow:0 10px 0 #46966a,0 14px 28px #17416820;transition:transform .17s,filter .17s,box-shadow .17s;display:grid;place-items:center;overflow:hidden}
     .choice::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 24% 14%,#ffffffc9,transparent 36%);pointer-events:none}
     .choice:nth-child(2){background:linear-gradient(145deg,#ffe1d7,#ff9a82);box-shadow:0 10px 0 #d26352,0 14px 28px #17416820}
-    .choice svg{width:min(92px,30vw);height:92px;filter:drop-shadow(0 8px 4px #1937502b);z-index:1;animation:action-bob 1.7s ease-in-out infinite}
-    .choice:nth-child(2) svg{animation-delay:.35s}
+    .choice svg{width:min(92px,30vw);height:92px;filter:drop-shadow(0 5px 3px #19375020);z-index:1}
     .choice.correct-pop{animation:correct-pop .42s ease-out}.choice.try-pop{animation:try-pop .38s ease-out}
-    @keyframes action-bob{0%,100%{transform:translateY(2px) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
     @keyframes correct-pop{0%{transform:scale(1)}45%{transform:scale(1.1) rotate(-2deg);filter:brightness(1.13)}100%{transform:scale(1)}}
     @keyframes try-pop{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
     .choice .keycap{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:#ffffffde;color:#284159;font-size:20px;font-weight:1000;box-shadow:0 3px 8px #17324d24;z-index:2}
@@ -167,7 +165,9 @@
     box(25,.22,2.1,curbMat,0,.02,5.55);
     box(25,.22,2.1,curbMat,0,.02,-5.55);
     box(25,.05,.11,mat('#e6bd68'),0,.015,0);
-    for(let i=0;i<8;i++) box(.78,.035,.46,whiteMat,-2.78+i*.8,.012,0);
+    // A zebra crossing spans both traffic lanes at the child's route.
+    const stripeMat=mat('#fffdf2');
+    for(let i=0;i<10;i++) box(8.4,.045,.42,stripeMat,0,.018,-3.78+i*.84);
     for(let side of [-1,1]){
       box(25,.08,.32,mat('#f0d9ab'),0,.08,side*4.52);
       for(let i=0;i<10;i++) box(.78,.11,.11,i%2?whiteMat:mat('#f17b65'),-12+i*2.65,.12,side*4.52);
@@ -212,67 +212,118 @@
       ball(.1,mat(['#ffcf57','#ef8eae','#fff4d7'][i%3]),x,.3,z);
     }
 
-    // Three friendly moving cars, always kept away from the zebra stripes.
-    const cars=[];
-    function car(color,z,speed,offset){
+    // Two opposite-direction lanes; fixed spacing keeps every car clear of the next one.
+    const cars=[],wheelRigs=[];
+    function car(color,z,direction,offset,queueIndex){
       const g=new THREE.Group();scene.add(g);
-      const paint=mat(color,.36),glass=mat('#9ed8eb',.25),rubber=mat('#1c2832',.96),chrome=mat('#b7c5cc',.32);
-      box(2.45,.42,1.26,paint,0,.48,0,g);
-      box(2.05,.33,1.34,paint,-.03,.76,0,g);
-      box(.82,.43,1.12,paint,.64,.91,0,g);
-      box(.94,.34,.94,glass,.61,1.13,0,g);
-      const windshield=box(.055,.38,.94,glass,1.03,1.1,0,g);windshield.rotation.z=-.18;
-      const rearGlass=box(.055,.34,.92,glass,.1,1.14,0,g);rearGlass.rotation.z=.25;
+      const paint=mat(color,.34),trim=mat('#e9f2f3',.4),glass=mat('#a8deef',.22),rubber=mat('#202b35',.97);
+      const darkRubber=mat('#111b24',.97),chrome=mat('#c8d6da',.28),lampMat=mat('#fff1bb',.25);
+      box(2.78,.42,1.32,paint,0,.47,0,g);
+      box(2.25,.29,1.39,paint,-.04,.76,0,g);
+      box(1.08,.36,1.28,paint,.76,.73,0,g);
+      box(.55,.34,1.22,paint,-.86,.72,0,g);
+      box(1.38,.46,1.13,paint,-.08,1.03,0,g);
+      box(1.1,.28,1.16,paint,-.08,1.35,0,g);
+      box(.065,.46,1.04,glass,.62,1.15,0,g).rotation.z=-.22;
+      box(.065,.38,1.02,glass,-.76,1.14,0,g).rotation.z=.34;
       for(const side of [-1,1]){
-        box(.67,.31,.035,glass,.55,1.12,side*.574,g);
-        box(.43,.3,.035,glass,.05,1.12,side*.574,g);
-        box(.45,.08,.045,chrome,.1,.91,side*.61,g);
-        for(const wx of [-.72,.72]){
-          const tire=cylinder(.29,.29,.2,rubber,wx,.3,side*.65,g,20);tire.rotation.x=Math.PI/2;
-          const rim=cylinder(.16,.16,.215,chrome,wx,.3,side*.65,g,16);rim.rotation.x=Math.PI/2;
-          const hub=ball(.1,mat('#718895',.3),wx,.3,side*.77,g);hub.scale.set(1,1,.35);
+        box(.52,.36,.035,glass,.05,1.15,side*.578,g);
+        box(.36,.32,.035,glass,-.48,1.15,side*.578,g);
+        box(.06,.37,.045,trim,-.21,1.15,side*.60,g);
+        box(.43,.07,.045,chrome,-.45,.91,side*.69,g);
+        box(.17,.11,.12,paint,.56,1.24,side*.75,g);
+        box(.13,.08,.13,chrome,.61,1.25,side*.8,g);
+        for(const wx of [-.88,.88]){
+          const wheel=new THREE.Group();wheel.position.set(wx,.31,side*.69);g.add(wheel);
+          const tire=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.22,20),darkRubber);
+          tire.rotation.x=Math.PI/2;tire.castShadow=true;wheel.add(tire);
+          const rim=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.235,18),chrome);
+          rim.rotation.x=Math.PI/2;wheel.add(rim);
+          const hub=ball(.1,mat('#809aa5',.28),0,0,side*.13,wheel);hub.scale.set(1,1,.35);
+          wheelRigs.push({wheel,direction});
         }
+        box(.025,.48,.025,mat('#a76632'),-.34,.73,side*.707,g);
+        box(.18,.045,.035,chrome,-.47,.88,side*.72,g);
+        box(.92,.12,.045,trim,-.05,.39,side*.69,g);
+        const head=ball(.14,lampMat,1.27,.58,side*.42,g);
+        head.material.emissive=new THREE.Color('#ffe197');head.material.emissiveIntensity=.4;
+        const tail=box(.1,.2,.18,mat('#f2464b'),-1.37,.58,side*.43,g);
+        tail.material.emissive=new THREE.Color('#e12532');tail.material.emissiveIntensity=.3;
       }
-      box(.12,.24,1.24,chrome,1.2,.42,0,g);
-      box(.1,.2,1.24,chrome,-1.2,.43,0,g);
-      for(const side of [-1,1]){
-        const lamp=ball(.12,mat('#fff1be',.3),1.14,.61,side*.43,g);lamp.material.emissive=new THREE.Color('#ffce70');lamp.material.emissiveIntensity=.25;
-        const tail=box(.08,.18,.22,mat('#ef4848'),-1.19,.59,side*.43,g);tail.material.emissive=new THREE.Color('#c61f2d');tail.material.emissiveIntensity=.25;
-      }
-      box(.08,.34,.06,chrome,-.33,.79,.67,g);
-      box(.08,.34,.06,chrome,-.33,.79,-.67,g);
-      g.position.set(offset,0,z);cars.push({group:g,speed,z,offset,stopped:false,phase:0});return g;
+      box(.12,.24,.68,mat('#263746'),1.38,.54,0,g);
+      box(.16,.09,.92,chrome,1.42,.38,0,g);
+      box(.15,.09,1.02,chrome,-1.42,.37,0,g);
+      for(let k=0;k<4;k++)box(.025,.14,.48,mat('#6b8592'),1.45,.54,0,g);
+      box(.12,.1,.18,mat('#e8f4f5'),-.08,1.51,0,g);
+      ball(.16,mat('#f0bd91'),-.03,1.12,.08,g);
+      ball(.18,mat('#563a31'),-.03,1.22,.08,g);
+      g.rotation.y=direction<0?Math.PI:0;g.position.set(offset,0,z);
+      const data={group:g,direction,lane:z,queueIndex,speed:direction>0?3.35:3.05,stopLine:direction>0?-2.15:2.15,shouldStop:false,stopped:false,phase:0};
+      cars.push(data);return g;
     }
-    car('#f5a737',-1.65,.85,-9);
-    car('#52a8e0',1.65,-.72,8);
-    car('#ef7c70',-1.65,.57,-15);
+    car('#f4a832',-1.72,1,-8.5,0);
+    car('#4fa9df',1.72,-1,8.5,0);
+    car('#e87568',-1.72,1,-14.9,1);
+    car('#63b97b',1.72,-1,14.9,1);
 
-    // Traffic-light post and three large, emissive signal lenses.
-    const signal=new THREE.Group(); scene.add(signal); signal.position.set(-4.4,0,3.9);
-    cylinder(.11,.14,3.3,metalMat,0,1.65,0,signal);
-    box(.64,1.76,.48,darkMat,0,3.08,0,signal);
+    // The signal hangs over the center of the zebra crossing.
+    const signal=new THREE.Group();scene.add(signal);
+    cylinder(.13,.17,4.7,metalMat,.8,2.35,4.35,signal,16);
+    box(.18,.16,4.35,metalMat,.8,4.58,2.2,signal);
+    box(.72,1.95,.48,darkMat,.8,3.47,.05,signal);
+    box(.82,.12,.56,mat('#8999a7'),.8,4.49,.05,signal);
     const lamps=[];
     for(let i=0;i<3;i++){
-      const glow=mat('#394450'); glow.emissive=new THREE.Color('#080b10'); glow.emissiveIntensity=.4;
-      const lens=new THREE.Mesh(new THREE.SphereGeometry(.21,20,16),glow);
-      lens.position.set(0,3.62-i*.54,.27); signal.add(lens); lamps.push(lens);
+      const glow=mat('#394450');glow.emissive=new THREE.Color('#080b10');glow.emissiveIntensity=.4;
+      const lens=new THREE.Mesh(new THREE.SphereGeometry(.2,24,18),glow);
+      lens.position.set(.8,4.08-i*.58,.32);lens.scale.set(1.04,1,.5);signal.add(lens);lamps.push(lens);
+      const hood=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.08,20),darkMat);
+      hood.rotation.x=Math.PI/2;hood.position.set(.8,4.08-i*.58,.48);signal.add(hood);
     }
-    // A child with a backpack stands on the curb and crosses only after all safety checks.
+    box(.25,.18,.65,metalMat,.8,2.16,.05,signal);
+
+    // A readable articulated child with face, backpack, elbows, knees and shoes.
     const child=new THREE.Group();scene.add(child);
-    const skin=mat('#f3bd91'),hair=mat('#593d36'),shirt=mat('#735de0'),pants=mat('#3b6497'),shoe=mat('#263746');
-    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.38,5,12),shirt);torso.position.set(0,.72,0);torso.castShadow=true;child.add(torso);
-    cylinder(.31,.34,.23,shirt,0,.39,0,child);
-    const headRig=new THREE.Group();headRig.position.set(0,1.12,0);child.add(headRig);
-    ball(.28,skin,0,.14,0,headRig);ball(.29,hair,0,.33,-.03,headRig);
-    ball(.105,hair,-.2,.16,.01,headRig);ball(.105,hair,.2,.16,.01,headRig);
-    box(.1,.29,.12,hair,-.14,.17,.235,headRig);
-    ball(.035,darkMat,-.1,.16,.247,headRig);ball(.035,darkMat,.1,.16,.247,headRig);
-    box(.46,.5,.34,mat('#ffcb4a'),-.4,.69,-.05,child);
-    function makeArm(side){const pivot=new THREE.Group();pivot.position.set(side*.29,.96,0);child.add(pivot);const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.31,4,10),shirt);sleeve.position.y=-.21;sleeve.rotation.z=side*.12;sleeve.castShadow=true;pivot.add(sleeve);ball(.105,skin,0,-.42,.015,pivot);return pivot;}
+    const skin=mat('#e6a77d'),hair=mat('#54382e'),shirt=mat('#416fd2'),pants=mat('#334d72'),shoe=mat('#233344');
+    const jacket=mat('#5e86ed'),bag=mat('#f5bd38'),eyeWhite=mat('#fffdf4'),iris=mat('#3c5a73'),mouth=mat('#994d4d');
+    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.48,5,14),jacket);
+    torso.position.set(0,1.04,0);torso.castShadow=true;child.add(torso);
+    box(.33,.13,.33,mat('#fff2d2'),0,1.38,.02,child);
+    box(.18,.65,.055,mat('#f0c450'),0,1.0,.285,child);
+    box(.43,.22,.38,bag,0,.83,-.31,child);box(.25,.36,.08,mat('#dba930'),0,.81,-.52,child);
+    const headRig=new THREE.Group();headRig.position.set(0,1.63,0);child.add(headRig);
+    ball(.32,skin,0,.12,0,headRig);
+    const cap=ball(.33,hair,0,.31,-.035,headRig);cap.scale.set(1.02,.7,1);
+    ball(.17,hair,-.18,.19,.19,headRig);ball(.16,hair,.16,.2,.19,headRig);
+    ball(.07,skin,-.32,.03,0,headRig);ball(.07,skin,.32,.03,0,headRig);
+    for(const x of [-.115,.115]){
+      ball(.055,eyeWhite,x,.12,.293,headRig);ball(.027,iris,x+.008,.115,.337,headRig);ball(.011,eyeWhite,x+.014,.132,.357,headRig);
+    }
+    ball(.052,skin,0,.015,.333,headRig);
+    const smile=new THREE.Mesh(new THREE.TorusGeometry(.09,.014,8,18,Math.PI),mouth);
+    smile.position.set(0,-.075,.302);smile.rotation.z=Math.PI;headRig.add(smile);
+    function capsuleLimb(parent,r,length,material,y){
+      const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,length,4,12),material);m.position.y=y;m.castShadow=true;parent.add(m);return m;
+    }
+    function makeArm(side){
+      const shoulder=new THREE.Group();shoulder.position.set(side*.34,1.32,0);child.add(shoulder);
+      capsuleLimb(shoulder,.105,.28,shirt,-.19);ball(.115,skin,0,-.38,.015,shoulder);
+      const elbow=new THREE.Group();elbow.position.set(0,-.37,0);shoulder.add(elbow);
+      capsuleLimb(elbow,.085,.27,shirt,-.18);
+      const palm=ball(.145,skin,0,-.4,.075,elbow);palm.scale.set(.98,1.12,.35);
+      return {shoulder,elbow,palm};
+    }
     const armL=makeArm(-1),armR=makeArm(1);
-    function makeLeg(side){const pivot=new THREE.Group();pivot.position.set(side*.15,.33,0);child.add(pivot);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.28,4,10),pants);leg.position.y=-.17;leg.castShadow=true;pivot.add(leg);box(.25,.12,.31,shoe,0,-.36,.08,pivot);return pivot;}
+    function makeLeg(side){
+      const hip=new THREE.Group();hip.position.set(side*.16,.68,0);child.add(hip);
+      capsuleLimb(hip,.13,.28,pants,-.2);ball(.14,skin,0,-.39,0,hip);
+      const knee=new THREE.Group();knee.position.set(0,-.37,0);hip.add(knee);
+      capsuleLimb(knee,.105,.27,pants,-.17);
+      box(.31,.14,.43,shoe,0,-.34,.11,knee);box(.23,.045,.18,mat('#d8edf0'),0,-.255,.275,knee);
+      return {hip,knee};
+    }
     const legL=makeLeg(-1),legR=makeLeg(1);
-    child.scale.setScalar(1.35); child.position.set(-.2,0,5.35);
+    child.scale.setScalar(1.22);child.position.set(0,0,5.3);
 
     const bulbColors=['#ff5a53','#ffc342','#39c978'];
     function setSignal(color){
@@ -284,8 +335,9 @@
       });
       ['#guide-red','#guide-yellow','#guide-green'].forEach((id,i)=>$(id).classList.toggle('lit',i===color));
     }
-    let stage=0,stars=0,walking=false,walkProgress=0,soundOn=false,audio,actionPose='idle',poseAt=performance.now();
+    let stage=0,stars=0,walking=false,walkProgress=0,soundOn=false,audio,actionPose='idle',poseAt=performance.now(),acting=false,wrongMotion=null,lastFrame=performance.now();
     function setPose(name){actionPose=name;poseAt=performance.now();}
+    function setChoiceButtonsDisabled(disabled){$('#choices').querySelectorAll('button.choice').forEach(b=>b.disabled=disabled);}
     const titles=['Işık kırmızı!','Işık sarı!','Yaya ışığı yeşil!','Yol kontrolü tamam!'];
     const prompts=[
       'Kaldırım çizgisindesin. Kırmızı ışıkta ne yaparsın?',
@@ -329,6 +381,7 @@
       $('#prompt').textContent=stage<4?prompts[stage]:'Dört güvenli geçiş adımını da tamamladın!';
       $('#feedback').textContent='';$('#outcome').classList.remove('show');
       $('#progress').style.width=(stage/4*100)+'%';drawStars();setSignal(Math.min(stage,2));
+      cars.forEach(c=>{c.shouldStop=stage>=2&&stage<4;});
       const wrap=$('#choices');wrap.innerHTML='';
       $('#finishMark').classList.toggle('show',stage>=4);
       if(stage<4){
@@ -342,37 +395,51 @@
       }
     }
     function choose(ok,button){
-      if(stage>=4||walking)return;
+      if(stage>=4||acting||walking)return;
+      acting=true;
+      const answerStage=stage;
       const feedback=$('#feedback'),mark=$('#outcome');
       $('#choices').querySelectorAll('.choice').forEach(b=>b.classList.remove('correct-pop','try-pop'));
+      setChoiceButtonsDisabled(true);
       if(button)button.classList.add(ok?'correct-pop':'try-pop');
-      setPose(ok?['stop','wait','look','walk'][stage]:'run');
       if(!ok){
-        feedback.textContent=['Kaldırımda beklemek güvenli.','Sarı ışıkta beklemeyi sürdür.','Önce sola, sağa ve tekrar sola bak.','Yaya geçidinden yürüyerek geç.'][stage];
-        mark.textContent='👀';mark.classList.add('show');chirp(260,.14);setTimeout(()=>setPose('idle'),720);return;
+        feedback.textContent=['Kaldırımda beklemek güvenli.','Sarı ışıkta beklemeyi sürdür.','Önce sola, sağa ve tekrar sola bak.','Yaya geçidinden yürüyerek geç.'][answerStage];
+        mark.textContent='👀';mark.classList.add('show');chirp(260,.14);
+        // The child takes a few unsafe steps, notices the danger and returns to the curb.
+        wrongMotion={stage:answerStage,baseZ:child.position.z,started:performance.now()};
+        setPose('run');return;
       }
-      stars++;chirp(760,.12);feedback.textContent=['Dur ve bekle.','Beklemeyi sürdür.','Sola, sağa, tekrar sola bak.','Yaya geçidinden yürü.'][stage];mark.textContent='⭐';mark.classList.add('show');
-      if(stage===2){ cars.forEach(c=>c.stopped=true); }
-      if(stage===3){
-        walking=true; walkProgress=0;
-        feedback.textContent='Yaya geçidinden yürü.';
-        $('#choices').querySelectorAll('button').forEach(b=>b.disabled=true);
+      stars++;chirp(760,.12);
+      feedback.textContent=['Dur ve bekle.','Beklemeyi sürdür.','Sola, sağa, tekrar sola bak.','Yaya geçidinden yürü.'][answerStage];
+      mark.textContent='⭐';mark.classList.add('show');drawStars();
+      if(answerStage===0){
+        setPose('stop');
+        setTimeout(()=>{stage=1;acting=false;setPose('idle');renderStage();},1450);
+      }else if(answerStage===1){
+        setPose('wait');
+        setTimeout(()=>{stage=2;acting=false;setPose('idle');renderStage();},1650);
+      }else if(answerStage===2){
+        setPose('look');
+        cars.forEach(c=>{c.shouldStop=true;});
+        setTimeout(()=>{stage=3;acting=false;setPose('idle');renderStage();},2350);
       }else{
-        const delay=stage===2?2100:1250;stage++;setTimeout(renderStage,delay);
+        walking=true;walkProgress=0;setPose('walk');
+        feedback.textContent='Yaya geçidinden yürü.';
       }
-      drawStars();
     }
     function restart(){
-      stage=0; stars=0; walking=false; walkProgress=0;
-      child.position.z=5.35;child.position.x=-.2;child.position.y=0;child.rotation.set(0,0,0);headRig.rotation.set(0,0,0);setPose('idle');
-      cars.forEach(c=>{c.stopped=false;});
-      setSignal(0); renderStage();
+      stage=0;stars=0;walking=false;walkProgress=0;acting=false;wrongMotion=null;
+      child.position.set(0,0,5.3);child.rotation.set(0,0,0);headRig.rotation.set(0,0,0);setPose('idle');
+      cars.forEach(c=>{c.shouldStop=false;c.stopped=false;});
+      setSignal(0);renderStage();
     }
     function advanceStage(){
-      stage=4; walking=false; cars.forEach(c=>c.stopped=false);
-      $('#progress').style.width='100%';$('#eyebrow').textContent='Macera tamamlandı';$('#title').textContent='Harika iş!';$('#prompt').textContent='Güvenli geçiş tamamlandı.';$('#feedback').textContent='';
-      renderStage();
-      chirp(880,.22);
+      stage=4;walking=false;acting=false;
+      child.rotation.y=0;setPose('celebrate');
+      cars.forEach(c=>{c.shouldStop=false;c.stopped=false;});
+      $('#progress').style.width='100%';$('#eyebrow').textContent='Macera tamamlandı';
+      $('#title').textContent='Harika iş!';$('#prompt').textContent='Güvenli geçiş tamamlandı.';$('#feedback').textContent='';
+      renderStage();chirp(880,.22);
     }
     $('#start').addEventListener('click',()=>{$('#welcome').hidden=true;$('#welcome').style.display='none';renderStage();});
     $('#sound').addEventListener('click',()=>{
@@ -388,23 +455,88 @@
 
     function animate(){
       requestAnimationFrame(animate);
-      const t=performance.now()*.001;
-      cars.forEach(c=>{
-        if(!c.stopped){c.group.position.x+=c.speed*.016;if(c.group.position.x>14)c.group.position.x=-14;if(c.group.position.x< -14)c.group.position.x=14;}
-      });
-      lamps.forEach((lamp,i)=>{if(i===stage&&stage<3)lamp.scale.setScalar(1.08+Math.sin(t*3)*.035);});
-      const elapsed=(performance.now()-poseAt)/1000;
-      armL.rotation.set(0,0,0);armR.rotation.set(0,0,0);headRig.rotation.set(0,0,0);legL.rotation.set(0,0,0);legR.rotation.set(0,0,0);child.position.y=0;
-      if(actionPose==='stop'){armR.rotation.z=2.9;armR.rotation.x=-.48;armL.rotation.z=.22;child.position.y=.035+Math.abs(Math.sin(t*6))*.05;}
-      else if(actionPose==='wait'){armL.rotation.z=2.15+Math.sin(t*4)*.13;armR.rotation.z=-2.15-Math.sin(t*4)*.13;headRig.rotation.y=-.48+Math.sin(t*2.5)*.1;child.rotation.z=Math.sin(t*2)*.035;child.position.y=.03+Math.abs(Math.sin(t*4))*.035;}
-      else if(actionPose==='look'){const scan=elapsed<.48?-.78:elapsed<.98?.78:elapsed<1.46?-.68:0;headRig.rotation.y=scan;child.rotation.y=scan*.3;torso.rotation.y=scan*.22;}
-      else if(actionPose==='run'){armL.rotation.z=Math.sin(t*14)*1.05-.2;armR.rotation.z=-Math.sin(t*14)*1.05+.2;legL.rotation.x=Math.sin(t*14)*1.05;legR.rotation.x=-Math.sin(t*14)*1.05;child.position.y=Math.abs(Math.sin(t*14))*.07;}
-      if(walking){
-        walkProgress=Math.min(1,walkProgress+.0065);child.position.z=5.35-10.7*walkProgress;child.position.x=-.2+Math.sin(walkProgress*Math.PI)*.18;
-        armL.rotation.z=.25+Math.sin(t*8)*.48;armR.rotation.z=-.25-Math.sin(t*8)*.48;
-        legL.rotation.x=Math.sin(t*8)*.72;legR.rotation.x=-Math.sin(t*8)*.72;child.position.y=.025+Math.abs(Math.sin(t*8))*.025;
-        if(walkProgress>=1)advanceStage();
-      }else if(actionPose==='idle'){headRig.rotation.y=Math.sin(t*1.4)*.045;child.position.y=Math.sin(t*2)*.012;}
+      const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;
+      const t=now*.001,elapsed=(now-poseAt)/1000;
+
+      // Cars share a clock and keep a fixed convoy gap; the crossing queue brakes at painted stop lines.
+      for(const c of cars){
+        const x=c.group.position.x,dir=c.direction,routeMin=-17,routeMax=17;
+        const target=c.stopLine-dir*c.queueIndex*4.55;
+        let next=x+dir*c.speed*dt;
+        if(dir>0&&next>routeMax)next=routeMin;
+        if(dir<0&&next<routeMin)next=routeMax;
+        const notPassed=dir>0?x<c.stopLine:x>c.stopLine;
+        c.stopped=false;
+        if(c.shouldStop&&notPassed){
+          const distance=dir>0?target-x:x-target;
+          if(distance<=0){next=target;c.stopped=true;}
+          else{
+            const safeSpeed=Math.min(c.speed,Math.sqrt(2*3.4*distance));
+            next=x+dir*safeSpeed*dt;
+            if((dir>0&&next>=target)||(dir<0&&next<=target)){next=target;c.stopped=true;}
+          }
+        }
+        c.group.position.x=next;
+        c.phase+=c.speed*dt;
+      }
+      for(const w of wheelRigs)w.wheel.rotation.z-=w.direction*3.2*dt;
+
+      lamps.forEach((lamp,i)=>{if(i===stage&&stage<3)lamp.scale.setScalar(1.08+Math.sin(t*3)*.025);});
+      armL.shoulder.rotation.set(0,0,0);armR.shoulder.rotation.set(0,0,0);
+      armL.elbow.rotation.set(0,0,0);armR.elbow.rotation.set(0,0,0);
+      headRig.rotation.set(0,0,0);torso.rotation.set(0,0,0);
+      legL.hip.rotation.set(0,0,0);legR.hip.rotation.set(0,0,0);
+      legL.knee.rotation.set(0,0,0);legR.knee.rotation.set(0,0,0);
+      child.position.y=0;
+
+      if(actionPose==='stop'){
+        armR.shoulder.rotation.z=2.25;armR.elbow.rotation.z=-.45;
+        armR.elbow.rotation.x=-.35;armL.shoulder.rotation.z=.14;
+      }else if(actionPose==='wait'){
+        // A planted, quiet stance: no floating or idle bouncing while the child waits.
+        headRig.rotation.y=-.16;
+      }else if(actionPose==='look'){
+        const scan=elapsed<.62?-.78:elapsed<1.22?.78:elapsed<1.78?-.62:elapsed<2.28?0:0;
+        headRig.rotation.y=scan;torso.rotation.y=scan*.22;
+      }else if(actionPose==='celebrate'){
+        armL.shoulder.rotation.z=2.25;armR.shoulder.rotation.z=-2.25;
+        child.position.y=.025+Math.sin(t*4)*.025;
+      }
+
+      if(wrongMotion){
+        const m=wrongMotion,age=(now-m.started)/1000,base=m.baseZ;
+        const advance=m.stage===2?.62:m.stage===3?1.05:.92;
+        const toward=Math.min(1,Math.max(0,age/.58));
+        const back=Math.min(1,Math.max(0,(age-1.0)/.62));
+        child.position.z=base-advance*(age<1.0?toward:1-back);
+        const running=age<1.05;
+        if(running){
+          const swing=Math.sin(t*13);
+          legL.hip.rotation.x=swing*.72;legR.hip.rotation.x=-swing*.72;
+          legL.knee.rotation.x=Math.max(0,-swing)*.45;legR.knee.rotation.x=Math.max(0,swing)*.45;
+          armL.shoulder.rotation.x=-swing*.6;armR.shoulder.rotation.x=swing*.6;
+          child.position.y=Math.abs(swing)*.035;
+        }else{
+          // Show the stop before the child backs away from the curb.
+          armR.shoulder.rotation.z=2.25;armR.elbow.rotation.z=-.45;
+        }
+        if(age>1.72){
+          child.position.z=base;wrongMotion=null;acting=false;setPose('idle');setChoiceButtonsDisabled(false);
+        }
+      }else if(walking){
+        walkProgress=Math.min(1,walkProgress+dt/3.25);
+        const p=walkProgress;
+        child.position.z=5.3-10.6*p;
+        child.position.x=Math.sin(p*Math.PI)*.22;
+        child.rotation.y=Math.PI; // turn the face toward the destination curb
+        const gait=Math.sin(t*8.2);
+        legL.hip.rotation.x=gait*.62;legR.hip.rotation.x=-gait*.62;
+        legL.knee.rotation.x=Math.max(0,-gait)*.5;legR.knee.rotation.x=Math.max(0,gait)*.5;
+        armL.shoulder.rotation.x=-gait*.36;armR.shoulder.rotation.x=gait*.36;
+        armL.elbow.rotation.x=.12;armR.elbow.rotation.x=.12;
+        child.position.y=Math.abs(gait)*.018;
+        if(p>=1)advanceStage();
+      }
       renderer.render(scene,camera);
     }
     animate();
