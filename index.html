@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#a4e1ed">
-<title>Trafik Dedektifleri • Market Yolu</title>
+<title>Trafik Dedektifleri • Benim Gözümden</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@800;900;1000&display=swap');
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -58,6 +58,28 @@ header{position:fixed;top:max(var(--pad),env(safe-area-inset-top));left:var(--pa
 @media(max-aspect-ratio:4/5){:root{--card:min(40vw,22vh);--pad:12px}.badge{top:17%;right:3%;width:23%}.key{left:4%;top:5%}}
 @media(max-height:490px){:root{--card:22vh;--pad:5px}.brand{padding:3px}.brand span{display:none}.brand svg,.tool{height:31px;width:31px}.tool{padding:6px}#ask{font-size:14px;min-height:26px;padding:4px 13px}#stars{padding:5px 10px}.key{font-size:12px;width:18px}#deck{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#world{pointer-events:auto;touch-action:none;cursor:grab}
+#world:active{cursor:grabbing}
+#views{color:#2164b2}
+#views[aria-pressed="true"]{background:#ffdb52;color:#183664}
+.peek{position:fixed;top:var(--peek,43%);transform:translateY(-50%);display:grid;place-items:center;border-radius:50%;width:clamp(42px,7.2vh,68px);aspect-ratio:1;background:#fffef6ed;color:#145baf;padding:clamp(10px,1.75vh,17px);border:3px solid white;box-shadow:0 4px 0 #1d4a874d,0 6px 16px #142e512c;touch-action:none}
+#left{left:var(--pad)}
+#right{right:var(--pad)}
+.peek.bright,.peek:active{color:#643809;background:#ffda36}
+.peek:hover{filter:brightness(1.04)}
+#ask{max-width:95vw}
+#deck.travel{pointer-events:none}
+#deck.travel #ask{transform:translateY(var(--card));pointer-events:auto}
+@media(max-width:570px){
+ .peek{width:37px;padding:7px;border-width:2px}
+ #left{left:6px}#right{right:6px}
+ .tools{gap:5px}.tool{width:35px;padding:8px}
+ #stars{position:static;transform:none;padding:7px 9px}
+ #stars svg{width:clamp(16px,4.6vw,25px)}
+ .brand svg{width:29px;height:29px}
+}
+@media(max-width:335px){.brand{display:none}}
+@media(max-height:430px){.peek{width:33px;padding:6px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
@@ -66,8 +88,10 @@ header{position:fixed;top:max(var(--pad),env(safe-area-inset-top));left:var(--pa
 <header>
 <div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#ffcf43"/><path d="m26 26 10 10" stroke="#173866" stroke-width="6" stroke-linecap="round"/><circle cx="19" cy="18" r="12" fill="#b9f4ff" stroke="#173866" stroke-width="4"/><path d="M12 18q0-7 7-7" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/></svg><span>Trafik Dedektifleri</span></div>
 <div id="stars" role="status"></div>
-<div class="tools"><button class="tool" id="reset" aria-label="Baştan başla"></button><button class="tool" id="sound" aria-label="Sesi kapat"></button></div>
+<div class="tools"><button id="views" class="tool" aria-pressed="true" aria-label="Kuş bakışına geç" title="Kamera (C)"></button><button class="tool" id="reset" aria-label="Baştan başla"></button><button class="tool" id="sound" aria-label="Sesi kapat"></button></div>
 </header>
+<button id="left" class="peek" aria-label="Sola bak" title="Sola bak (←)"></button>
+<button id="right" class="peek" aria-label="Sağa bak" title="Sağa bak (→)"></button>
 <section id="deck">
 <button id="ask" aria-live="polite"></button>
 <div id="cards"><button class="choice"></button><button class="choice"></button><canvas id="actors" aria-hidden="true"></canvas></div>
@@ -87,8 +111,12 @@ const $=id=>document.getElementById(id), PI=Math.PI, TAU=2*PI;
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const scene=new T.Scene(),camera=new T.OrthographicCamera(-10,10,5,-5,.1,120);
+const eye=new T.PerspectiveCamera(65,1,.045,100);
+let firstPerson=true,focal=420,horizon=250,deckY=500;
+scene.add(eye);
 const renderer=new T.WebGLRenderer({canvas:$('world'),antialias:true,alpha:false});
-scene.background=new T.Color('#93d989');
+scene.background=new T.Color('#a6e7ff');
+const haze=new T.Fog('#c7edfc',15,40);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=T.PCFShadowMap;
 const preview=new T.WebGLRenderer({canvas:$('actors'),antialias:true,alpha:true});
@@ -219,6 +247,51 @@ const apple=texture(256,256,c=>{
  c.fillStyle='#ff9880';c.beginPath();c.ellipse(87,116,9,17,.45,0,TAU);c.fill();
 });
 plane(market,apple,0,3.71,2.28,1.52,1.52);
+
+// A skyline seen from the pavement, including both ends of the road.
+const sky=group(scene);
+const skyDome=mesh(sky,new T.SphereGeometry(73,32,16),new T.ShaderMaterial({
+ side:T.BackSide,depthWrite:false,
+ vertexShader:'varying float elevation; void main(){elevation=normalize(position).y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'varying float elevation; void main(){float f=smoothstep(-.10,.58,elevation);gl_FragColor=vec4(mix(vec3(.87,.961,1.),vec3(.23,.724,.99),f),1.);}'
+}));
+skyDome.renderOrder=-10;skyDome.castShadow=false;skyDome.receiveShadow=false;
+const distant=group(sky);
+for(const s of sides){
+ for(let i=0;i<7;i++){
+  const mountain=oval(distant,i%2?'#62bf98':'#91d995',s*(25+i*1.8),-1.65,(i-3)*8,6,5.9+1.55*Math.sin(i*3.4),8);
+  mountain.rotation.z=s*.17;
+ }
+ for(let i=0;i<5;i++){
+  const x=s*(1.6+i*6.1);
+  block(distant,['#f8c289','#e99aaa','#68bdd9'][i%3],x,1.66,14,5.9,3.5,4);
+  block(distant,'#546499',x,3.43,14,6.03,.26,4.18);
+  for(let j of [-1,0,1])block(distant,'#3a83a6',x+1.75*j,2.03,11.95,1,1.46,.14);
+ }
+}
+bake(distant).castShadow=false;
+const clouds=group(sky);
+for(let i=0;i<14;i++){
+ const a=i*TAU/14,cl=group(clouds,Math.sin(a)*25,9.2+2.8*Math.cos(5*a),-Math.cos(a)*25);
+ cl.rotation.y=-a;
+ oval(cl,'#fffefa',0,0,0,3.35,.65,1.1);
+ oval(cl,'#fffefa',-.6,.56,0,1.36,1.24,1.04);
+ oval(cl,'#fffefa',1.17,.42,0,1.01,.85,.98);
+}
+const cloudMesh=bake(clouds);
+cloudMesh.material=new T.MeshBasicMaterial({color:'#fffef5',fog:false});
+cloudMesh.castShadow=cloudMesh.receiveShadow=false;
+const balloon=group(sky,6.6,7.4,-18.7);
+oval(balloon,'#ed4557',0,0,0,1.23,1.52,1.23);
+for(let i=0;i<8;i++){
+ const a=i*TAU/8;
+ const panel=oval(balloon,i%2?'#fff5c9':'#ff765a',Math.sin(a)*.68,.05,Math.cos(a)*.68,.5,1.47,.62);
+ panel.rotation.y=a;
+}
+tube(balloon,'#df5348',0,-1.33,0,.79,.64,.35);
+for(const s of sides)tube(balloon,wood,s*.32,-1.89,0,.027,.55);
+block(balloon,'#c87b35',0,-2.34,0,.82,.52,.74,.08);
+bake(balloon).castShadow=false;
 
 function tree(x,z,k,kind){
  const p=group(scene,x,0,z);p.scale.setScalar(k);
@@ -382,7 +455,7 @@ function signalMap(ped,on){
   }
  });
 }
-const faces=[];
+
 function post(x,z,h,w,map){
  const p=group(scene,x,.14,z);
  const shaft=h-.45*w*map.image.height/map.image.width;
@@ -392,17 +465,37 @@ function post(x,z,h,w,map){
  tube(p,ink,0,.065,0,.26,.13);
  bake(p);
  const face=plane(p,map,0,h,0,w,w*map.image.height/map.image.width);
- face.renderOrder=3;faces.push(face);return face;
+ face.renderOrder=3;return face;
 }
 const traffic=[0,1,2].map(i=>signalMap(false,i)),peds=[0,1].map(i=>signalMap(true,i));
 const motor=post(-2.64,4.4,2.86,1.32,traffic[2]),pedestrian=post(2.76,-4.41,2.34,1.66,peds[0]);
 const crossing=post(-3.08,-4.4,1.94,1.49,signs[0]);
+// Use a second set of supports on the opposite pavement for the eye-level view.
+// Keep the light textures shared, so switching cameras cannot change the traffic.
+const streetMotor=post(-2.71,-4.45,3.56,1.29,traffic[2]);
+const streetPed=post(2.74,-4.45,3.15,1.68,peds[0]);
+const streetSign=post(-4.52,-4.46,2.94,1.56,signs[0]);
+for(const panel of [streetMotor,streetPed,streetSign]){
+ const width=panel.scale.x,height=panel.scale.y;
+ block(panel.parent,'#1d3342',0,panel.position.y,-.15,width*.98,height*.99,.29,.135);
+ panel.position.z=.01;
+ panel.material.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+}
+function fitStreet(){
+ scene.fog=firstPerson?haze:null;
+ sky.visible=firstPerson;
+ for(const face of [crossing,motor,pedestrian]){
+  face.parent.visible=!firstPerson;
+  face.quaternion.copy(camera.quaternion);
+ }
+ for(const face of [streetSign,streetPed,streetMotor])face.parent.visible=firstPerson;
+}
 let flow,travel,remaining,phaseAge;
 function changeFlow(next){
  flow=next;phaseAge=0;
  const red=['halt','safe','arrived'].includes(flow);
- motor.material.map=traffic[red?0:flow==='brake'?1:2];
- pedestrian.material.map=peds[flow==='safe'?1:0];
+ motor.material.map=streetMotor.material.map=traffic[red?0:flow==='brake'?1:2];
+ pedestrian.material.map=streetPed.material.map=peds[flow==='safe'?1:0];
  $('world').setAttribute('aria-label','Yaya ışığı '+(flow==='safe'?'yeşil':'kırmızı')+'. Araçlar '+(red?'durdu.':flow==='brake'?'yavaşlıyor.':'hareket ediyor.'));
 }
 function queueStop(){
@@ -431,7 +524,7 @@ function trafficStep(dt){
  for(const {car,dir,i,axles} of fleet){
   const u=(travel-stop+i*period+span/2)%span-span/2;
   car.position.x=dir*u;
-  car.visible=Math.abs(u)<visibleX+3;
+  car.visible=Math.abs(u)<(firstPerson?39:visibleX+3);
   for(const axle of axles)axle.rotation.z=(axle.rotation.z-wheelDelta/.385)%TAU;
  }
 }
@@ -512,6 +605,25 @@ function pupil(parent,girl){
  return {root,body,head,joints,eyes};
 }
 const heroes=[pupil(scene,false),pupil(scene,true)];
+// The foreground sleeves are attached to the walking camera. No head mesh surrounds it.
+function makeHand(s,girl){
+ const rig=group(eye),skin=girl?'#ad6344':'#fbb583';
+ const wrist=group(rig);
+ const coat=girl?'#f03e69':'#ffac0a';
+ limb(wrist,coat,0,-.32,0,.124,.46);
+ tube(wrist,milk,0,-.097,0,.118,.084,.132);
+ tube(wrist,girl?'#ffad28':'#1369bf',0,-.137,0,.132,.035);
+ oval(wrist,skin,0,.022,0,.105,.132,.092);
+ for(let i=0;i<4;i++){
+  const y=.111-.012*Math.abs(i-1);
+  oval(wrist,skin,s*(i-1.5)*.045,y,-.024,.036,.058-i*.003,.063);
+ }
+ oval(wrist,skin,-s*.079,.054,.033,.055,.088,.057).rotation.z=-s*.36;
+ const handMesh=bake(wrist);
+ handMesh.castShadow=handMesh.receiveShadow=false;
+ return rig;
+}
+const gloves=[false,true].map(g=>sides.map(s=>makeHand(s,g)));
 const cast=[0,1].map(()=>[pupil(studio,false),pupil(studio,true)]);
 function pose(actor,t,move=0,run=false,turn=0,hand=0,wave=false,cheer=false){
  const {body,head,joints,eyes}=actor,cycle=t*(run?13.6:8.1);
@@ -535,6 +647,9 @@ function scan(t){
 }
 
 const glyphs={
+ view:'<path d="M5 16h9l4-6h12l4 6h9v23H5Z"/><circle cx="24" cy="27" r="8"/>',
+ left:'<path d="M40 24H8M22 9 7 24l15 15" stroke-width="7"/>',
+ right:'<path d="M8 24h32M26 9l15 15-15 15" stroke-width="7"/>',
  reset:'<path d="M7 18a17 17 0 1 1 1 15M6 6v13h13"/>',
  sound:'<path d="M5 18h8l10-9v30l-10-9H5z" fill="currentColor"/><path d="M30 16q7 8 0 16M36 10q13 14 0 28"/>',
  mute:'<path d="M5 18h8l10-9v30l-10-9H5z" fill="currentColor"/><path d="m31 18 12 12m0-12L31 30"/>',
@@ -598,7 +713,7 @@ function stars(n){
 let step,mode,age,selected,choices,failed,round=0,lastDraw=-1,clip=0,locked=false;
 const startZ=6.05,edge=4.93,endZ=-5.8;
 function lock(on){locked=on;for(const b of btns)b.disabled=on}
-function transition(name){mode=name;age=0}
+function transition(name){mode=name;age=0;centerView();viewDirty=true}
 function ask(n){
  step=n;transition('choice');lock(false);clip=0;lastDraw=-1;
  const t=tasks[n];
@@ -638,7 +753,7 @@ function choose(i){
  if(step===4)$('cards').style.visibility='hidden';
 }
 function restart(){
- round++;selected=0;travel=4.1;remaining=0;changeFlow('drive');
+ round++;selected=0;gaze=0;petAge=5;travel=4.1;remaining=0;changeFlow('drive');
  $('cards').style.visibility='';particles.length=0;ctx.clearRect(0,0,innerWidth,innerHeight);stars(0);ask(-1);
 }
 btns.forEach((b,i)=>b.onclick=()=>choose(i));$('reset').onclick=restart;
@@ -686,6 +801,187 @@ const dirHint=document.createElement('div');
 dirHint.style.cssText='position:fixed;pointer-events:none;background:#ffcf35;border:3px solid white;box-shadow:0 4px 0 #8b541c55;color:#4d330a;width:clamp(27px,5.2vh,50px);padding:6px;border-radius:50%;';
 dirHint.innerHTML='<svg viewBox="0 0 44 44"><path d="M5 22h33M22 6l16 16-16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/></svg>';
 dirHint.hidden=true;document.body.append(dirHint);
+
+// Short glances, drag-to-look and the guided left–right–left check all use the same camera.
+const left=$('left'),right=$('right'),views=$('views');
+left.innerHTML=icon('left');right.innerHTML=icon('right');views.innerHTML=icon('view');
+let gaze=0,aim=0,hold=0,pressed='',drag=null,viewDirty=true,footfall=-1;
+function canTurn(){
+ return firstPerson&&step!==5&&mode!=='look'&&mode!=='cross';
+}
+function centerView(){
+ aim=hold=0;pressed='';drag=null;
+}
+function toggleCamera(){
+ firstPerson=!firstPerson;
+ centerView();gaze=0;resizeNeeded=true;viewDirty=true;
+ views.setAttribute('aria-pressed',String(firstPerson));
+ views.setAttribute('aria-label',firstPerson?'Kuş bakışına geç':'Çocuğun gözünden bak');
+ tone(firstPerson?[494,740]:[740,494]);
+}
+views.onclick=toggleCamera;
+function glance(side,held=''){
+ if(!canTurn())return;
+ aim=side;hold=1.02;pressed=held;viewDirty=true;
+}
+left.onclick=()=>glance(1);right.onclick=()=>glance(-1);
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
+ if(e.code==='KeyC'){toggleCamera();return}
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();glance(e.key==='ArrowLeft'?1:-1,e.key);
+});
+document.addEventListener('keyup',e=>{
+ if(pressed===e.key){pressed='';hold=.5}
+});
+const area3D=$('world');
+area3D.addEventListener('pointerdown',e=>{
+ if(!canTurn()||!e.isPrimary)return;
+ area3D.setPointerCapture(e.pointerId);pressed='';
+ drag={id:e.pointerId,x:e.clientX,start:gaze};
+});
+area3D.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ aim=Math.max(-1.19,Math.min(1.19,drag.start+(e.clientX-drag.x)*2.65/innerWidth));
+ viewDirty=true;
+});
+for(const event of ['lostpointercapture','pointerup','pointercancel']){
+ area3D.addEventListener(event,e=>{if(drag?.id===e.pointerId){drag=null;hold=.73}});
+}
+addEventListener('blur',centerView);
+const checkTime=5.62;
+function checkRoad(t){
+ // The incoming near lane is on the left; the far lane is on the right.
+ return 1.06*smooth(t/.72)-1.82*smooth((t-1.28)/1.08)
+   +1.82*smooth((t-2.95)/1.12)-1.06*smooth((t-4.75)/.82);
+}
+function footSound(i){
+ if(i===footfall)return;
+ footfall=i;tone([i%2?126:152]);
+}
+function updateEyes(dt,t){
+ const checking=mode==='look',crossingNow=mode==='cross',atShop=step===5;
+ const walking=mode==='stop'||crossingNow;
+ $('deck').classList.toggle('travel',crossingNow);
+ left.hidden=right.hidden=!firstPerson||atShop||crossingNow;
+ left.disabled=right.disabled=checking;
+ for(const row of gloves)for(const hand of row)hand.visible=false;
+ if(!firstPerson)return;
+ if(!canTurn())centerView();
+ if(!pressed&&!drag&&hold>0)hold-=dt;
+ if(!pressed&&!drag&&hold<=0)aim=0;
+ gaze+=(aim-gaze)*(1-Math.exp(-dt*(drag?15:7)));
+ if(Math.abs(gaze-aim)<.0007)gaze=aim;
+ const yaw=checking?checkRoad(age)*(reduce?.64:1):gaze;
+ left.classList.toggle('bright',yaw>.28);right.classList.toggle('bright',yaw<-.28);
+ const p=crossingNow?clamp(age/4.83):atShop?1:0;
+ const approach=mode==='stop'?smooth(age/1.02):step>=2?1:0;
+ const z=startZ+(edge-startZ)*approach+(endZ-edge)*p;
+ const stride=walking?(mode==='stop'?1-approach:Math.min(1,p*18,(1-p)*18)):0;
+ const phase=age*(mode==='stop'?5.6:6.9);
+ if(stride>.16)footSound(Math.floor(phase/PI));
+ else footfall=-1;
+ const gait=reduce?0:stride;
+ const pavement=.136*smooth((Math.abs(z)-3.8)*2.7);
+ const lift=.032*(1-Math.cos(2*phase))*gait;
+ eye.position.set(.029*Math.sin(phase)*gait,2.064+pavement+lift,z);
+ // Keep a level horizon. The camera settles slightly lower to see the shop counter.
+ const finish=smooth((p-.66)/.34);
+ eye.rotation.set(-.16*finish,yaw,0,'YXZ');
+ skyDome.position.copy(eye.position);
+ if(!reduce){balloon.position.x=6.34+1.56*Math.sin(t*.125);balloon.position.y=7.08+.34*Math.cos(t*.52)}
+ for(let i=0;i<2;i++){
+  const s=i?1:-1,arm=gloves[selected][i];
+  arm.visible=step>=0;
+  const swing=Math.sin(phase)*s*gait;
+  const raise=(mode==='stop'?smooth((age-.67)*3):mode==='wait'?1:0)*(i?1:0);
+  const size=Math.min(innerWidth*.245,innerHeight*.41);
+  const reach=.59;
+  const screenX=innerWidth*(compact?.399:.407)-size*(.07*swing+.13*raise);
+  const screenY=deckY-size*(compact?.1:.055)-size*(.089*swing+.22*raise);
+  arm.position.set(s*screenX*reach/focal,(horizon-screenY)*reach/focal,-reach);
+  arm.scale.setScalar(size*reach/focal);
+  arm.rotation.set(-.52-.21*swing,s*.17,s*(.54+.08*swing));
+ }
+}
+
+
+// A tiny tabby at the market counter greets the player after the crossing.
+const kiosk=group(scene,0,0,-7.48),shelf=group(kiosk);
+block(shelf,'#ba6936',0,.72,0,1.87,1.19,.65,.09);
+for(let j=0;j<5;j++)block(shelf,'#eda74f',0,.286+j*.211,.322,1.84,.18,.06,.016);
+block(shelf,'#ffe1a2',0,1.292,0,1.98,.104,.76,.045);
+bake(shelf);
+const kitten=group(kiosk,0,1.34,0);
+const fur='#ff9325',cream='#fff0cf',stripe='#be561f',pink='#f3777e',coffee='#371c2d';
+const chest=group(kitten);
+oval(chest,fur,0,.268,0,.288,.336,.245);
+oval(chest,cream,0,.207,.157,.218,.231,.126);
+for(const side of sides){
+ oval(chest,fur,.231*side,.12,0,.119,.147,.145);
+ oval(chest,cream,.216*side,.072,.133,.114,.078,.113);
+}
+oval(chest,'#159898',0,.413,.048,.28,.07,.223);
+oval(chest,'#ffcf27',0,.359,.28,.071);
+bake(chest);
+const tail=group(kitten,-.183,.11,-.065);
+curve(tail,fur,[[0,0,0],[-.247,-.02,0],[-.398,.12,0],[-.415,.321,0],[-.56,.396,0]],.069);
+oval(tail,cream,-.56,.396,0,.076);bake(tail);
+const catHead=group(kitten,0,.695,.035),catFace=group(catHead),catEyes=[];
+oval(catFace,fur,0,0,0,.405,.343,.325);
+for(const side of sides){
+ const ear=group(catFace,.253*side,.271,-.017);ear.rotation.z=-side*.37;
+ tube(ear,fur,0,0,0,.024,.32,.174).scale.z=.74;
+ tube(ear,pink,0,0,.071,.012,.194,.101).scale.z=.73;
+ oval(catFace,cream,side*.085,-.113,.283,.115,.097,.049);
+ oval(catFace,'#f07555',side*.247,-.082,.251,.059,.028,.017);
+ oval(catFace,stripe,side*.117,.233,.208,.026,.083,.036).rotation.z=-side*.4;
+ const eyePart=group(catHead,side*.147,.025,.303);
+ oval(eyePart,coffee,0,0,0,.048,.064,.031);
+ oval(eyePart,milk,-.012,.021,.026,.016);
+ bake(eyePart);catEyes.push(eyePart);
+ curve(catFace,coffee,[[0,-.115,.334],[side*.035,-.142,.337],[side*.08,-.115,.335]],.009);
+ for(let j=0;j<2;j++)curve(catFace,coffee,[[side*.179,-.119-j*.025,.285],[side*.295,-.097-j*.052,.28],[side*.427,-.085-j*.069,.274]],.005);
+}
+oval(catFace,stripe,0,.247,.207,.028,.096,.037);
+oval(catFace,'#9d384a',0,-.086,.341,.044,.029,.022);bake(catFace);
+const paw=group(kitten,.243,.303,.161);
+limb(paw,fur,0,-.121,0,.093,.155);
+oval(paw,cream,0,-.254,.013,.119,.126,.088);
+oval(paw,pink,0,-.241,.091,.051,.044,.015);
+for(let j=-1;j<=1;j++)oval(paw,pink,j*.055,-.302,.079,.021,.024,.015);
+bake(paw);
+const heart=texture(128,128,c=>{
+ c.fillStyle='#ff4167';c.strokeStyle='white';c.lineWidth=8;
+ const h=new Path2D('M64 115C-49 40 39 -18 64 33C89 -18 177 40 64 115Z');
+ c.stroke(h);c.fill(h);
+});
+const love=plane(kiosk,heart,.52,2.31,.14,.24,.24);
+let petAge=5;
+function pet(){
+ if(step!==5||!firstPerson)return;
+ petAge=0;viewDirty=true;tone([784,988,1175]);
+}
+area3D.addEventListener('click',pet);
+document.addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat)pet()});
+function greet(t,dt){
+ kiosk.visible=firstPerson;
+ if(!kiosk.visible)return;
+ petAge+=dt;
+ const won=step===5;
+ const wave=won&&!reduce;
+ const pleased=petAge<1;
+ if(pleased)viewDirty=true;
+ catHead.rotation.z=wave?.102*Math.cos(t*3.7):.033;
+ catHead.rotation.x=pleased&&!reduce?.19*Math.sin(PI*petAge):0;
+ for(const part of catEyes)part.scale.y=pleased||t%3.7<.127?.09:1;
+ paw.rotation.z=won?2.16+(wave?.39*Math.sin(7*t):0):.17;
+ tail.rotation.z=reduce?0:.29*Math.sin(2.6*t);
+ love.visible=won;
+ love.position.y=2.31+(pleased&&!reduce?.26*petAge:0);
+ const k=(reduce?.24:.25+.033*Math.cos(t*5))*(pleased?1.36:1);love.scale.set(k,k,1);
+}
+
 function act(dt,t){
  age+=dt;clip+=dt;
  trafficStep(dt);
@@ -697,16 +993,17 @@ function act(dt,t){
  if(mode==='wait'&&age>1.15&&flow==='halt'&&phaseAge>.58){
   changeFlow('safe');tone([660,990]);ask(3);
  }
- if(mode==='look'&&age>=3.25)ask(4);
+ if(mode==='look'&&age>=checkTime)ask(4);
  if(mode==='cross'&&age>=5.27){
   changeFlow('arrived');$('cards').style.visibility='';
   ask(5);tone([523,659,784,1047,1318]);celebrate();
  }
- prize.visible=step===5;
+ prize.visible=step===5&&!firstPerson;
  if(prize.visible)prize.scale.setScalar(reduce?1:smooth(age*2.2));
  dirHint.hidden=true;
+ updateEyes(dt,t);greet(t,dt);
  for(let i=0;i<2;i++){
-  const h=heroes[i];h.root.visible=step<0||i===selected;
+  const h=heroes[i];h.root.visible=!firstPerson&&(step<0||i===selected);
   if(!h.root.visible)continue;
   let z=step>=2?edge:startZ,yaw=PI,turn=0,move=0,hand=0,wave=false,cheer=false;
   if(step<0){yaw=.13;hand=1;wave=!reduce}
@@ -715,7 +1012,7 @@ function act(dt,t){
    const p=clamp(age/1.02);z=startZ-(startZ-edge)*p;
    move=Math.min(1,(1-p)*6);hand=smooth((age-.85)*5);
   }else if(mode==='look'){
-   turn=scan(age);
+   turn=checkRoad(age);
    if(Math.abs(turn)>.34){
     dirHint.hidden=false;
     const x=innerWidth/2+px*((turn>0?-1:1)*1.59-edge*skew);
@@ -741,7 +1038,16 @@ function layout(){
  compact=w/h<.83;
  const top=document.querySelector('header').getBoundingClientRect().bottom;
  const bottom=$('deck').getBoundingClientRect().top;
- const room=bottom-top;
+ const room=Math.max(60,bottom-top);
+ deckY=bottom;
+ horizon=top+room*(compact?.44:.415);
+ focal=Math.min(w*.815,room*1.06);
+ // Shift the projection centre to keep the playable street clear of the cards.
+ eye.aspect=w/h;eye.fov=2*Math.atan(h/(2*focal))*180/PI;
+ eye.updateProjectionMatrix();
+ eye.projectionMatrix.elements[9]=2*horizon/h-1;
+ eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert();
+ document.documentElement.style.setProperty('--peek',(top+.665*room)+'px');
  const ratio=Math.min(devicePixelRatio,1.65,Math.sqrt(2600000/(w*h)));
  renderer.setPixelRatio(slowDevice?Math.min(1,ratio):ratio);renderer.setSize(w,h);
  $('fx').width=w;$('fx').height=h;
@@ -753,7 +1059,7 @@ function layout(){
  originY=top+(room+(far-near)*px)/2;
  Object.assign(camera,{left:-w/px/2,right:w/px/2,top:originY/px,bottom:(originY-h)/px});
  camera.updateProjectionMatrix();visibleX=w/(2*px);
- for(const face of faces)face.quaternion.copy(camera.quaternion);
+ fitStreet();
  const area=$('cards').getBoundingClientRect();
  preview.setPixelRatio(Math.min(devicePixelRatio,1.7));preview.setSize(Math.round(area.width),Math.round(area.height));
  rects=btns.map(b=>{
@@ -810,14 +1116,14 @@ function frame(now){
  const resized=resizeNeeded;
  if(resized)layout();
  act(dt,time);clips(time);confetti(dt);
- const active=flow==='drive'||flow==='brake'||flow==='approach'||mode!=='choice'||age<.65;
+ const active=viewDirty||Math.abs(aim-gaze)>.0001||!!drag||flow==='drive'||flow==='brake'||flow==='approach'||mode!=='choice'||age<.65;
  if(resized||time-drawnAt>=(active?(slowDevice?.031:.015):.065)){
   renderer.shadowMap.needsUpdate=resized||active||step===5||phaseAge<.13;
-  renderer.render(scene,camera);drawnAt=time;
+  renderer.render(scene,firstPerson?eye:camera);drawnAt=time;viewDirty=false;
   $('loading').hidden=true;
  }
 }
-document.addEventListener('visibilitychange',()=>{previous=0;if(document.hidden)window.speechSynthesis?.cancel()});
+document.addEventListener('visibilitychange',()=>{previous=0;if(document.hidden)window.speechSynthesis?.cancel();centerView()});
 restart();renderer.setAnimationLoop(frame);
 </script>
 </body>
