@@ -4,11 +4,9 @@ Birinci sınıf Hayat Bilgisi dersi için hazırlanan, Three.js ile yapılmış 
 
 ## Oyunu açma
 
-```text
-index.html dosyasını bir web sunucusu üzerinden açın.
-```
+[Oyunu tarayıcıda aç](https://attackontuna33.github.io/trafik/).
 
-Three.js ve yazı tipi CDN üzerinden yüklenir; oyun için internet bağlantısı gerekir. GitHub Pages ile yayımlamak isterseniz repository Settings → Pages bölümünden dağıtımı etkinleştirin.
+Three.js ve yazı tipi CDN üzerinden yüklenir; oyun için internet bağlantısı gerekir.
 
 ## Oyun akışı
 
