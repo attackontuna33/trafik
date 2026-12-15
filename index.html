@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#b9e6ff">
+  <meta name="description" content="Birinci sınıflar için 3 boyutlu, eğlenceli ve güvenli karşıya geçme oyunu.">
+  <title>Trafik Dedektifleri — Güvenli Geçiş Görevi</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap');
+    :root{--ink:#17324d;--blue:#2864e8;--mint:#dff8ec;--sun:#ffd45c;--paper:#fffdf7;--coral:#ff806e}
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:#b9e6ff}
+    button{font:inherit}
+    #scene{position:fixed;inset:0}
+    canvas{display:block}
+    .topbar{position:fixed;left:20px;right:20px;top:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
+    .brand,.score,.sound{pointer-events:auto;display:flex;align-items:center;gap:11px;border:1px solid #ffffffbd;background:#ffffffde;backdrop-filter:blur(14px);box-shadow:0 8px 24px #18416818;border-radius:20px;padding:10px 15px}
+    .brand-icon{width:42px;height:42px;display:grid;place-items:center;background:#fff1c2;border-radius:14px;font-size:24px}
+    .brand strong{font-size:14px;line-height:1.1;display:block;letter-spacing:.02em}
+    .brand small{font-size:11px;color:#64778a;display:block;margin-top:3px;font-weight:800}
+    .top-actions{display:flex;align-items:center;gap:9px}
+    .score{font-weight:900;font-size:14px;color:#70500b}
+    .sound{border:0;cursor:pointer;color:var(--ink);font-weight:900;font-size:13px}
+    .sound:hover,.choice:hover{transform:translateY(-2px)}
+    .progress{position:fixed;top:83px;left:50%;transform:translateX(-50%);width:min(350px,42vw);height:11px;background:#ffffffa8;border:2px solid #fff;border-radius:99px;overflow:hidden;box-shadow:0 5px 16px #18416812}
+    .progress-fill{height:100%;width:0;background:linear-gradient(90deg,#48c989,#a0dc58);border-radius:99px;transition:width .5s ease}
+    .panel{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(640px,calc(100% - 32px));padding:18px 20px 16px;border:1px solid #ffffffd6;border-radius:26px;background:#fffdf2ed;backdrop-filter:blur(16px);box-shadow:0 16px 45px #183e5a24;text-align:center}
+    .eyebrow{margin:0 auto 5px;color:#668098;font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:900}
+    h1{font-size:clamp(21px,3vw,29px);line-height:1.05;margin:3px 0 8px;letter-spacing:-.035em}
+    .prompt{margin:0 auto 14px;max-width:530px;color:#496278;font-size:14px;font-weight:800;line-height:1.42}
+    .choices{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+    .choice{min-height:48px;min-width:150px;padding:11px 18px;border:0;border-radius:15px;color:#fff;background:var(--blue);font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 5px 0 #1749b8;transition:transform .15s,filter .15s}
+    .choice:nth-child(2){background:#f2a629;box-shadow:0 5px 0 #c77a13}
+    .choice:nth-child(3){background:#28a96a;box-shadow:0 5px 0 #16824c}
+    .choice:focus-visible,.sound:focus-visible,.primary:focus-visible{outline:4px solid #ffc94d;outline-offset:3px}
+    .choice:active{transform:translateY(2px);box-shadow:0 3px 0 #1749b8}
+    .choice:disabled{opacity:.5;cursor:default;transform:none}
+    .feedback{min-height:21px;margin:11px 0 0;font-size:13px;font-weight:900;color:#18844f}
+    .hint{position:fixed;left:20px;bottom:20px;background:#ffffffc7;border-radius:13px;padding:8px 11px;color:#577187;font-size:11px;font-weight:800}
+    .overlay{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:#15334a45;backdrop-filter:blur(7px);z-index:4}
+    .card{width:min(510px,100%);padding:32px 30px 28px;text-align:center;background:var(--paper);border-radius:30px;box-shadow:0 25px 80px #102d4a4d;border:2px solid #fff}
+    .hero{font-size:53px;line-height:1;margin-bottom:10px}
+    .card h2{font-size:clamp(27px,5vw,36px);line-height:1.05;letter-spacing:-.04em;margin:8px 0 12px}
+    .card p{color:#536b7d;font-size:15px;font-weight:800;line-height:1.55;margin:0 auto 19px}
+    .rule-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 21px}
+    .rule{background:#f0f7fa;border-radius:15px;padding:11px 6px;font-size:12px;font-weight:900}
+    .rule b{display:block;font-size:21px;margin-bottom:3px}
+    .primary{border:0;border-radius:16px;padding:14px 25px;background:#2864e8;color:white;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 5px 0 #1749b8}
+    .primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    .small-note{margin-top:13px!important;margin-bottom:0!important;font-size:11px!important;color:#7c8f9d!important}
+    @media(max-width:600px){
+      .topbar{left:10px;right:10px;top:10px}.brand{padding:7px 9px;gap:7px;border-radius:16px}.brand-icon{width:35px;height:35px;font-size:21px}.brand strong{font-size:12px}.brand small{font-size:9px}.score{padding:9px 10px;font-size:12px}.sound{padding:10px 11px;font-size:12px}.progress{top:65px}
+      .panel{bottom:max(10px,env(safe-area-inset-bottom));padding:14px 13px 10px;border-radius:22px}.prompt{font-size:13px;margin-bottom:10px}.choice{min-width:calc(50% - 7px);flex:1;font-size:13px;padding:10px 9px}.hint{display:none}.feedback{margin-top:8px}
+      .card{padding:25px 19px 21px}.hero{font-size:44px}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div id="scene" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon">🚸</span><span><strong>TRAFİK DEDEKTİFLERİ</strong><small>GÜVENLİ GEÇİŞ GÖREVİ</small></span></div>
+    <div class="top-actions"><div class="score" id="score">⭐ 0 yıldız</div><button class="sound" id="sound" type="button" aria-label="Sesi aç">🔊 Ses aç</button></div>
+  </header>
+  <div class="progress" aria-label="Görev ilerlemesi"><div class="progress-fill" id="progress"></div></div>
+  <section class="panel" aria-live="polite">
+    <p class="eyebrow" id="eyebrow">GÖREV 1 / 4</p>
+    <h1 id="title">Işık kırmızı!</h1>
+    <p class="prompt" id="prompt">Kaldırım çizgisindesin. Şimdi ne yaparsın?</p>
+    <div class="choices" id="choices"></div>
+    <p class="feedback" id="feedback"></p>
+  </section>
+  <div class="hint">İpucu: Klavyede 1, 2 veya 3 tuşlarını da kullanabilirsin.</div>
+  <div class="overlay" id="welcome">
+    <div class="card">
+      <div class="hero">🕵️‍♀️ 🚦</div>
+      <p class="eyebrow">OKUL YOLU MACERASI</p>
+      <h2>Trafik Dedektifleri</h2>
+      <p>Minik dedektif, okula güvenle ulaşmak için ipuçlarını izle! Işıkları tanı, yolu kontrol et ve yaya geçidinden güvenle yürü.</p>
+      <div class="rule-grid"><div class="rule"><b>🔴</b>Dur ve bekle</div><div class="rule"><b>🟡</b>Beklemeyi sürdür</div><div class="rule"><b>🟢</b>Kontrol et, sonra yürü</div></div>
+      <button class="primary" id="start" type="button">Maceraya başla ✨</button>
+      <p class="small-note">Bir yetişkinle birlikte oynamak ve gerçek yolda yetişkinin elini tutmak güvenlidir.</p>
+    </div>
+  </div>
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+    const host = document.querySelector('#scene');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#b9e6ff');
+    scene.fog = new THREE.Fog('#b9e6ff', 28, 66);
+    const camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, .1, 120);
+    camera.position.set(10, 12, 17);
+    camera.lookAt(0, 0, 0);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    host.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xeaf8ff, 0x78935d, 2.2));
+    const sun = new THREE.DirectionalLight(0xfff0c2, 3.2);
+    sun.position.set(-8, 16, 10);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
+    sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
+    scene.add(sun);
+
+    const mat = (color, roughness=.83) => new THREE.MeshStandardMaterial({ color, roughness });
+    const grassMat = mat('#91cf72'), roadMat = mat('#505d69'), curbMat = mat('#f8f3e5');
+    const whiteMat = mat('#ffffff'), darkMat = mat('#263746'), metalMat = mat('#384b5d');
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), grassMat);
+    ground.rotation.x = -Math.PI / 2; ground.position.y = -.16; ground.receiveShadow = true; scene.add(ground);
+
+    function box(w,h,d,material,x,y,z, parent=scene, cast=true){
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material);
+      mesh.position.set(x,y,z); mesh.castShadow=cast; mesh.receiveShadow=true; parent.add(mesh); return mesh;
+    }
+    function ball(r,material,x,y,z,parent=scene){
+      const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),material);
+      mesh.position.set(x,y,z); mesh.castShadow=true; parent.add(mesh); return mesh;
+    }
+    function cylinder(rt,rb,h,material,x,y,z,parent=scene,segments=10){
+      const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);
+      mesh.position.set(x,y,z); mesh.castShadow=true; parent.add(mesh); return mesh;
+    }
+
+    // Broad, calm school-street scene: sidewalks, a striped crossing, trees and friendly homes.
+    box(25,.12,9,roadMat,0,-.08,0);
+    box(25,.22,2.1,curbMat,0,.02,5.55);
+    box(25,.22,2.1,curbMat,0,.02,-5.55);
+    box(25,.05,.11,mat('#e6bd68'),0,.015,0);
+    for(let i=0;i<8;i++) box(.78,.035,.46,whiteMat,-2.78+i*.8,.012,0);
+    for(let side of [-1,1]){
+      box(25,.08,.32,mat('#f0d9ab'),0,.08,side*4.52);
+      for(let i=0;i<10;i++) box(.78,.11,.11,i%2?whiteMat:mat('#f17b65'),-12+i*2.65,.12,side*4.52);
+    }
+    // A school building and colorful homes anchor the little neighborhood.
+    function house(x,z,color,school=false){
+      const g=new THREE.Group(); scene.add(g); g.position.set(x,0,z);
+      box(school?4.6:3.2,2.3,2.8,mat(color),0,1.08,0,g);
+      const roof=new THREE.Mesh(new THREE.ConeGeometry(school?3.5:2.5,1.5,4),mat(school?'#ee7861':'#e98c63'));
+      roof.position.set(0,2.95,0); roof.rotation.y=Math.PI/4; roof.castShadow=true; g.add(roof);
+      for(let wx of (school?[-1.35,0,1.35]:[-.72,.72])){
+        box(.58,.72,.07,mat('#a9def2'),wx,1.45,1.43,g);
+        box(.68,.08,.1,whiteMat,wx,1.45,1.39,g);
+      }
+      if(school){box(.72,1.35,.12,mat('#8c674c'),0,.67,1.47,g);box(1.25,.3,.08,mat('#fff0bd'),0,2.18,1.48,g);}
+      return g;
+    }
+    house(-8,-9,'#fff0cf',true); house(7,-10,'#f8b9a6'); house(-11,10,'#c6e7f4'); house(10,10,'#ffe29a');
+
+    function tree(x,z,s=1){
+      const g=new THREE.Group(); scene.add(g); g.position.set(x,0,z); g.scale.setScalar(s);
+      cylinder(.2,.28,1.4,mat('#9a6c43'),0,.7,0,g);
+      const leaves=mat('#4eae70');
+      const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,1),leaves);
+      crown.position.set(0,1.75,0); crown.castShadow=true; g.add(crown);
+      ball(.55,mat('#7bc879'),-.42,2.18,.12,g); ball(.52,mat('#64b96e'),.45,2.15,-.1,g);
+    }
+    for(const [x,z,s] of [[-7,5.2,1],[-10,1,1.2],[7,5.2,1],[10,1,1.15],[-6,-7,1],[7,-7,1.15]]) tree(x,z,s);
+    // Little flower patches make the waiting sidewalk easy to see.
+    for(let i=0;i<13;i++){
+      const x=-11+i*1.8, z= i%2?6.9:-7.1;
+      if(Math.abs(x)>6) continue;
+      cylinder(.035,.04,.28,mat('#4a9e54'),x,.12,z);
+      ball(.1,mat(['#ffcf57','#ef8eae','#fff4d7'][i%3]),x,.3,z);
+    }
+
+    // Three friendly moving cars, always kept away from the zebra stripes.
+    const cars=[];
+    function car(color,z,speed,offset){
+      const g=new THREE.Group(); scene.add(g);
+      box(2.1,.6,1.18,mat(color),0,.55,0,g);
+      box(1.08,.48,1.03,mat('#c9eff9'),-.15,1.04,0,g);
+      box(.38,.15,1.08,mat('#ffe9a6'),1.08,.52,0,g);
+      for(const x of [-.65,.68]) for(const zz of [-.61,.61]) cylinder(.23,.23,.13,darkMat,x,.27,zz,g,12).rotation.x=Math.PI/2;
+      g.position.set(offset,0,z); cars.push({group:g,speed,z,offset,stopped:false,phase:0});
+      return g;
+    }
+    car('#f5a737',-1.65,.85,-9);
+    car('#52a8e0',1.65,-.72,8);
+    car('#ef7c70',-1.65,.57,-15);
+
+    // Traffic-light post and three large, emissive signal lenses.
+    const signal=new THREE.Group(); scene.add(signal); signal.position.set(-4.4,0,3.9);
+    cylinder(.11,.14,3.3,metalMat,0,1.65,0,signal);
+    box(.64,1.76,.48,darkMat,0,3.08,0,signal);
+    const lamps=[];
+    for(let i=0;i<3;i++){
+      const glow=mat('#394450'); glow.emissive=new THREE.Color('#080b10'); glow.emissiveIntensity=.4;
+      const lens=new THREE.Mesh(new THREE.SphereGeometry(.21,20,16),glow);
+      lens.position.set(0,3.62-i*.54,.27); signal.add(lens); lamps.push(lens);
+    }
+    // A child with a backpack stands on the curb and crosses only after all safety checks.
+    const child=new THREE.Group(); scene.add(child);
+    const skin=mat('#f3bd91'), hair=mat('#593d36'), shirt=mat('#735de0'), pants=mat('#3b6497');
+    ball(.38,shirt,0,.63,0,child);
+    cylinder(.33,.36,.28,shirt,0,.35,0,child);
+    ball(.28,skin,0,1.28,0,child);
+    ball(.29,hair,0,1.47,-.03,child);
+    box(.1,.36,hair,-.14,1.45,.235,child);
+    ball(.035,darkMat,-.1,1.3,.247,child); ball(.035,darkMat,.1,1.3,.247,child);
+    box(.46,.5,mat('#ffcb4a'),-.4,.65,-.05,child);
+    const legL=box(.17,.42,pants,-.16,.15,0,child), legR=box(.17,.42,pants,.16,.15,0,child);
+    child.position.set(-.2,0,6.65);
+
+    const bulbColors=['#ff5a53','#ffc342','#39c978'];
+    function setSignal(color){
+      lamps.forEach((lamp,i)=>{
+        const active=i===color;
+        lamp.material.emissive.set(active?bulbColors[i]:'#080b10');
+        lamp.material.emissiveIntensity=active?2.1:.15;
+        lamp.scale.setScalar(active?1.1:1);
+      });
+    }
+    let stage=0, stars=0, walking=false, walkProgress=0, soundOn=false, audio;
+    const titles=['Işık kırmızı!','Işık sarı!','Yaya ışığı yeşil!','Yol kontrolü tamam!'];
+    const prompts=[
+      'Kaldırım çizgisindesin. Kırmızı ışıkta ne yaparsın?',
+      'Işık sarıya döndü. Güvenli olmak için şimdi ne yaparsın?',
+      'Yaya ışığı yeşil yandı. Karşıya geçmeden önce ne yapmalısın?',
+      'Sola–sağa–sola baktın. Arabalar da durdu. Nasıl geçersin?'
+    ];
+    const options=[
+      [{label:'Dur ve kaldırımda bekle',ok:true},{label:'Hemen yola çık',ok:false}],
+      [{label:'Beklemeyi sürdür, yolu izle',ok:true},{label:'Hızlıca koş',ok:false}],
+      [{label:'Sola–sağa–sola bak',ok:true},{label:'Yeşil yandı, hemen yürü',ok:false}],
+      [{label:'Yaya geçidinden yürüyerek geç',ok:true},{label:'Koşarak aralardan geç',ok:false}]
+    ];
+    const $=s=>document.querySelector(s);
+    function chirp(freq=660,duration=.11){
+      if(!soundOn) return;
+      try{
+        audio=audio||new AudioContext();
+        const osc=audio.createOscillator(), gain=audio.createGain();
+        osc.frequency.value=freq; osc.type='sine'; gain.gain.setValueAtTime(.08,audio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+        osc.connect(gain).connect(audio.destination); osc.start(); osc.stop(audio.currentTime+duration);
+      }catch(e){}
+    }
+    function renderStage(){
+      $('#eyebrow').textContent=stage<4?'GÖREV '+(stage+1)+' / 4':'MACERA TAMAMLANDI';
+      $('#title').textContent=stage<4?titles[stage]:'Harika iş, güvenli yol arkadaşı!';
+      $('#prompt').textContent=stage<4?prompts[stage]:'Dört güvenli geçiş adımını da tamamladın!';
+      $('#feedback').textContent='';
+      $('#progress').style.width=(stage/4*100)+'%';
+      $('#score').textContent='⭐ '+stars+' yıldız';
+      const wrap=$('#choices'); wrap.innerHTML='';
+      if(stage<4){
+        options[stage].forEach((answer,index)=>{
+          const btn=document.createElement('button'); btn.type='button'; btn.className='choice';
+          btn.textContent=(index+1)+'. '+answer.label;
+          btn.addEventListener('click',()=>choose(answer.ok)); wrap.appendChild(btn);
+        });
+      }else{
+        $('#progress').style.width='100%';
+        const btn=document.createElement('button'); btn.type='button'; btn.className='primary';
+        btn.textContent='Yeniden oyna ↻'; btn.addEventListener('click',restart); wrap.appendChild(btn);
+      }
+    }
+    function choose(ok){
+      if(stage>=4||walking) return;
+      const feedback=$('#feedback');
+      if(!ok){
+        feedback.style.color='#cc654b';
+        feedback.textContent=['Kaldırımda durmak güvenlidir. Bir kez daha düşün!','Sarı ışıkta da beklemeliyiz. Tekrar deneyelim!','Yeşil ışıkta bile önce yolu kontrol ederiz.','Yaya geçidinden yürüyerek geçmek güvenlidir.'][stage];
+        chirp(260,.14); return;
+      }
+      stars++; chirp(760,.12); feedback.style.color='#18844f';
+      feedback.textContent=['Doğru! Kaldırımda bekliyoruz.','Aferin! Işığı ve yolu izlemeyi sürdürüyoruz.','Harika kontrol! Sola, sağa ve tekrar sola baktık.','Güvenli geçiş tamam!'][stage];
+      if(stage===2){ cars.forEach(c=>c.stopped=true); }
+      if(stage===3){
+        walking=true; walkProgress=0;
+        feedback.textContent='Yavaşça yürü… Yaya geçidini kullan!';
+        $('#choices').querySelectorAll('button').forEach(b=>b.disabled=true);
+      }else{
+        stage++; setTimeout(renderStage,1050);
+      }
+      $('#score').textContent='⭐ '+stars+' yıldız';
+    }
+    function restart(){
+      stage=0; stars=0; walking=false; walkProgress=0;
+      child.position.z=6.65; child.position.x=-.2;
+      cars.forEach(c=>{c.stopped=false;});
+      setSignal(0); renderStage();
+    }
+    function advanceStage(){
+      stage=4; walking=false; cars.forEach(c=>c.stopped=false);
+      $('#progress').style.width='100%'; $('#eyebrow').textContent='MACERA TAMAMLANDI';
+      $('#title').textContent='Harika iş, güvenli yol arkadaşı!';
+      $('#prompt').textContent='Işıklara uydun, yolu kontrol ettin ve yaya geçidini kullandın. ⭐';
+      $('#feedback').textContent='Kırmızıda dur • Sarıda bekle • Yeşilde kontrol et • Güvenliyse yürü';
+      renderStage();
+      $('#feedback').textContent='Kırmızıda dur • Sarıda bekle • Yeşilde kontrol et • Güvenliyse yürü';
+      chirp(880,.22);
+    }
+    $('#start').addEventListener('click',()=>{$('#welcome').hidden=true;renderStage();});
+    $('#sound').addEventListener('click',()=>{
+      soundOn=!soundOn; $('#sound').textContent=soundOn?'🔈 Ses açık':'🔊 Ses kapalı';
+      $('#sound').setAttribute('aria-label',soundOn?'Sesi kapat':'Sesi aç'); chirp(620);
+    });
+    document.addEventListener('keydown',e=>{
+      if($('#welcome').hidden&&['1','2','3'].includes(e.key)){
+        const buttons=$('#choices').querySelectorAll('.choice'); const b=buttons[Number(e.key)-1]; if(b)b.click();
+      }
+      if(e.key==='Enter'&&!$('#welcome').hidden) $('#start').click();
+    });
+    renderStage(); setSignal(0);
+
+    function animate(){
+      requestAnimationFrame(animate);
+      const t=performance.now()*.001;
+      cars.forEach(c=>{
+        if(!c.stopped){c.group.position.x+=c.speed*.016;if(c.group.position.x>14)c.group.position.x=-14;if(c.group.position.x< -14)c.group.position.x=14;}
+      });
+      lamps.forEach((lamp,i)=>{if(i===stage&&stage<3)lamp.scale.setScalar(1.08+Math.sin(t*3)*.035);});
+      if(walking){
+        walkProgress=Math.min(1,walkProgress+.008);
+        child.position.z=6.65-12.3*walkProgress;
+        child.position.x=-.2+Math.sin(walkProgress*Math.PI)*.18;
+        legL.rotation.x=Math.sin(t*11)*.45; legR.rotation.x=-Math.sin(t*11)*.45;
+        if(walkProgress>=1) advanceStage();
+      }else{legL.rotation.x=0;legR.rotation.x=0;}
+      renderer.render(scene,camera);
+    }
+    animate();
+    addEventListener('resize',()=>{
+      camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+    });
+  </script>
+</body>
+</html>
