@@ -528,11 +528,11 @@
 
       if(wrongMotion){
         const m=wrongMotion,age=(now-m.started)/1000,base=m.baseZ;
-        const advance=m.stage===2?.62:m.stage===3?1.05:.92;
-        const toward=Math.min(1,Math.max(0,age/.88));
-        const back=Math.min(1,Math.max(0,(age-1.45)/.82));
-        child.position.z=base-advance*(age<1.45?toward:1-back);
-        const running=age<1.45;
+        const advance=m.stage===2?.82:m.stage===3?1.4:1.15;
+        const toward=Math.min(1,Math.max(0,age/.95));
+        const back=Math.min(1,Math.max(0,(age-1.82)/1.15));
+        child.position.z=base-advance*(age<1.82?toward:1-back);
+        const running=age<1.05;
         if(running){
           const swing=Math.sin(t*13);
           legL.hip.rotation.x=swing*.72;legR.hip.rotation.x=-swing*.72;
@@ -543,7 +543,7 @@
           // Show the stop before the child backs away from the curb.
           armR.shoulder.rotation.z=2.25;armR.elbow.rotation.z=-.45;
         }
-        if(age>2.32){
+        if(age>3.02){
           child.position.z=base;wrongMotion=null;acting=false;setPose('idle');setChoiceButtonsDisabled(false);
         }
       }else if(walking){
