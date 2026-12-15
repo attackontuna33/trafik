@@ -168,6 +168,8 @@
     // A zebra crossing spans both traffic lanes at the child's route.
     const stripeMat=mat('#fffdf2');
     for(let i=0;i<10;i++) box(8.4,.045,.42,stripeMat,0,.018,-3.78+i*.84);
+    // Painted stop lines sit just outside the zebra crossing.
+    box(.14,.035,8.5,stripeMat,-5.95,.015,0);box(.14,.035,8.5,stripeMat,5.95,.015,0);
     for(let side of [-1,1]){
       box(25,.08,.32,mat('#f0d9ab'),0,.08,side*4.52);
       for(let i=0;i<10;i++) box(.78,.11,.11,i%2?whiteMat:mat('#f17b65'),-12+i*2.65,.12,side*4.52);
@@ -258,13 +260,13 @@
       ball(.16,mat('#f0bd91'),-.03,1.12,.08,g);
       ball(.18,mat('#563a31'),-.03,1.22,.08,g);
       g.rotation.y=direction<0?Math.PI:0;g.position.set(offset,0,z);
-      const data={group:g,direction,lane:z,queueIndex,speed:direction>0?3.35:3.05,stopLine:direction>0?-2.15:2.15,shouldStop:false,stopped:false,phase:0};
+      const data={group:g,direction,lane:z,queueIndex,speed:direction>0?3.35:3.05,stopLine:direction>0?-5.95:5.95,shouldStop:false,stopped:false,phase:0};
       cars.push(data);return g;
     }
-    car('#f4a832',-1.72,1,-8.5,0);
-    car('#4fa9df',1.72,-1,8.5,0);
-    car('#e87568',-1.72,1,-14.9,1);
-    car('#63b97b',1.72,-1,14.9,1);
+    car('#f4a832',-2.12,1,-8.5,0);
+    car('#4fa9df',2.12,-1,8.5,0);
+    car('#e87568',-2.12,1,-14.9,1);
+    car('#63b97b',2.12,-1,14.9,1);
 
     // The signal hangs over the center of the zebra crossing.
     const signal=new THREE.Group();scene.add(signal);
@@ -294,7 +296,7 @@
     const headRig=new THREE.Group();headRig.position.set(0,1.63,0);child.add(headRig);
     ball(.32,skin,0,.12,0,headRig);
     const cap=ball(.33,hair,0,.31,-.035,headRig);cap.scale.set(1.02,.7,1);
-    ball(.17,hair,-.18,.19,.19,headRig);ball(.16,hair,.16,.2,.19,headRig);
+    ball(.12,hair,-.15,.28,.255,headRig);ball(.11,hair,.02,.33,.255,headRig);ball(.1,hair,.16,.29,.24,headRig);
     ball(.07,skin,-.32,.03,0,headRig);ball(.07,skin,.32,.03,0,headRig);
     for(const x of [-.115,.115]){
       ball(.055,eyeWhite,x,.12,.293,headRig);ball(.027,iris,x+.008,.115,.337,headRig);ball(.011,eyeWhite,x+.014,.132,.357,headRig);
@@ -335,7 +337,7 @@
       });
       ['#guide-red','#guide-yellow','#guide-green'].forEach((id,i)=>$(id).classList.toggle('lit',i===color));
     }
-    let stage=0,stars=0,walking=false,walkProgress=0,soundOn=false,audio,actionPose='idle',poseAt=performance.now(),acting=false,wrongMotion=null,lastFrame=performance.now();
+    let stage=0,stars=0,walking=false,walkProgress=0,walkStartZ=5.3,stopMotion=null,soundOn=false,audio,actionPose='idle',poseAt=performance.now(),acting=false,wrongMotion=null,lastFrame=performance.now();
     function setPose(name){actionPose=name;poseAt=performance.now();}
     function setChoiceButtonsDisabled(disabled){$('#choices').querySelectorAll('button.choice').forEach(b=>b.disabled=disabled);}
     const titles=['Işık kırmızı!','Işık sarı!','Yaya ışığı yeşil!','Yol kontrolü tamam!'];
@@ -413,8 +415,8 @@
       feedback.textContent=['Dur ve bekle.','Beklemeyi sürdür.','Sola, sağa, tekrar sola bak.','Yaya geçidinden yürü.'][answerStage];
       mark.textContent='⭐';mark.classList.add('show');drawStars();
       if(answerStage===0){
-        setPose('stop');
-        setTimeout(()=>{stage=1;acting=false;setPose('idle');renderStage();},1450);
+        setPose('stop');stopMotion={baseZ:child.position.z,started:performance.now()};
+        setTimeout(()=>{stage=1;acting=false;stopMotion=null;setPose('idle');renderStage();},1700);
       }else if(answerStage===1){
         setPose('wait');
         setTimeout(()=>{stage=2;acting=false;setPose('idle');renderStage();},1650);
@@ -423,18 +425,18 @@
         cars.forEach(c=>{c.shouldStop=true;});
         setTimeout(()=>{stage=3;acting=false;setPose('idle');renderStage();},2350);
       }else{
-        walking=true;walkProgress=0;setPose('walk');
+        walking=true;walkProgress=0;walkStartZ=child.position.z;setPose('walk');
         feedback.textContent='Yaya geçidinden yürü.';
       }
     }
     function restart(){
-      stage=0;stars=0;walking=false;walkProgress=0;acting=false;wrongMotion=null;
+      stage=0;stars=0;walking=false;walkProgress=0;walkStartZ=5.3;acting=false;wrongMotion=null;stopMotion=null;
       child.position.set(0,0,5.3);child.rotation.set(0,0,0);headRig.rotation.set(0,0,0);setPose('idle');
       cars.forEach(c=>{c.shouldStop=false;c.stopped=false;});
       setSignal(0);renderStage();
     }
     function advanceStage(){
-      stage=4;walking=false;acting=false;
+      stage=4;walking=false;acting=false;stopMotion=null;wrongMotion=null;
       child.rotation.y=0;setPose('celebrate');
       cars.forEach(c=>{c.shouldStop=false;c.stopped=false;});
       $('#progress').style.width='100%';$('#eyebrow').textContent='Macera tamamlandı';
@@ -503,6 +505,22 @@
         child.position.y=.025+Math.sin(t*4)*.025;
       }
 
+      if(stopMotion){
+        const age=(now-stopMotion.started)/1000,base=stopMotion.baseZ;
+        if(age<.7){
+          const p=Math.min(1,age/.7),ease=p*p*(3-2*p);
+          child.position.z=base-.52*ease;
+          const stride=Math.sin(age*13);
+          legL.hip.rotation.x=stride*.42;legR.hip.rotation.x=-stride*.42;
+          armL.shoulder.rotation.x=-stride*.22;armR.shoulder.rotation.x=stride*.22;
+        }else{
+          // The child plants both feet, then clearly holds the stop gesture at the curb.
+          child.position.z=base-.52;
+          armR.shoulder.rotation.z=2.25;armR.elbow.rotation.z=-.45;
+          armR.elbow.rotation.x=-.35;
+        }
+      }
+
       if(wrongMotion){
         const m=wrongMotion,age=(now-m.started)/1000,base=m.baseZ;
         const advance=m.stage===2?.62:m.stage===3?1.05:.92;
@@ -526,7 +544,7 @@
       }else if(walking){
         walkProgress=Math.min(1,walkProgress+dt/3.25);
         const p=walkProgress;
-        child.position.z=5.3-10.6*p;
+        child.position.z=walkStartZ+(-5.3-walkStartZ)*p;
         child.position.x=Math.sin(p*Math.PI)*.22;
         child.rotation.y=Math.PI; // turn the face toward the destination curb
         const gait=Math.sin(t*8.2);
