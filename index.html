@@ -231,8 +231,8 @@ block(market,'#416c86',0,1.28,2.2,1.13,2.08,.06);
 oval(market,'#ffca34',.36,1.1,2.29,.085);
 for(let i=-6;i<=6;i++){
  const c=i%2?'#fff7e7':'#f04741';
- block(market,c,i*.475,2.78,2.37,.48,.15,1.17,.055).rotation.x=.41;
- block(market,c,i*.475,2.44,2.89,.48,.38,.16,.08);
+ block(market,c,i*.475,3.33,2.37,.48,.15,1.17,.055).rotation.x=.41;
+ block(market,c,i*.475,2.99,2.89,.48,.38,.16,.08);
 }
 for(const s of sides){
  block(market,'#af6537',s*1.96,.46,2.49,1.95,.7,.81,.06);
@@ -246,7 +246,9 @@ const apple=texture(256,256,c=>{
  c.fillStyle='#329445';c.beginPath();c.ellipse(146,53,32,14,-.56,0,TAU);c.fill();
  c.fillStyle='#ff9880';c.beginPath();c.ellipse(87,116,9,17,.45,0,TAU);c.fill();
 });
-plane(market,apple,0,3.71,2.28,1.52,1.52);
+plane(market,apple,0,4.08,2.29,1.43,1.43);
+block(market,milk,0,2.51,2.006,5.73,.23,.21,.04);
+block(market,'#1e5268',0,2.74,1.96,5.61,.29,.1);
 
 // A skyline seen from the pavement, including both ends of the road.
 const sky=group(scene);
@@ -281,7 +283,7 @@ for(let i=0;i<14;i++){
 const cloudMesh=bake(clouds);
 cloudMesh.material=new T.MeshBasicMaterial({color:'#fffef5',fog:false});
 cloudMesh.castShadow=cloudMesh.receiveShadow=false;
-const balloon=group(sky,6.6,7.4,-18.7);
+const balloon=group(sky,9.7,9.05,-18.7);
 oval(balloon,'#ed4557',0,0,0,1.23,1.52,1.23);
 for(let i=0;i<8;i++){
  const a=i*TAU/8;
@@ -610,15 +612,23 @@ function makeHand(s,girl){
  const rig=group(eye),skin=girl?'#ad6344':'#fbb583';
  const wrist=group(rig);
  const coat=girl?'#f03e69':'#ffac0a';
- limb(wrist,coat,0,-.32,0,.124,.46);
- tube(wrist,milk,0,-.097,0,.118,.084,.132);
- tube(wrist,girl?'#ffad28':'#1369bf',0,-.137,0,.132,.035);
- oval(wrist,skin,0,.022,0,.105,.132,.092);
+ tube(wrist,coat,0,-.555,0,.119,.83,.165);
+ tube(wrist,girl?'#ffad28':'#1369bf',0,-.152,0,.132,.055,.132);
+ tube(wrist,milk,0,-.09,0,.117,.075,.131);
+ oval(wrist,skin,0,-.042,0,.086,.061,.061);
+ oval(wrist,skin,0,.042,0,.107,.11,.068);
+ const lengths=[.099,.113,.095,.073];
  for(let i=0;i<4;i++){
-  const y=.111-.012*Math.abs(i-1);
-  oval(wrist,skin,s*(i-1.5)*.045,y,-.024,.036,.058-i*.003,.063);
+  const len=lengths[i],x=s*(i-1.5)*.05;
+  const finger=group(wrist,x,.097-.011*Math.abs(i-1),-.002);
+  finger.rotation.z=-s*(i-1.5)*.097;finger.rotation.x=-.32-.058*i;
+  limb(finger,skin,0,len*.43,0,.024,len*.8);
+  oval(finger,skin,0,len*.88,-.011,.024,.031,.028);
  }
- oval(wrist,skin,-s*.079,.054,.033,.055,.088,.057).rotation.z=-s*.36;
+ const thumb=group(wrist,-s*.075,.016,0);
+ thumb.rotation.z=s*.88;thumb.rotation.x=-.21;
+ limb(thumb,skin,0,.031,0,.037,.079);
+ oval(thumb,skin,s*.009,.085,-.01,.036,.045,.031);
  const handMesh=bake(wrist);
  handMesh.castShadow=handMesh.receiveShadow=false;
  return rig;
@@ -713,7 +723,10 @@ function stars(n){
 let step,mode,age,selected,choices,failed,round=0,lastDraw=-1,clip=0,locked=false;
 const startZ=6.05,edge=4.93,endZ=-5.8;
 function lock(on){locked=on;for(const b of btns)b.disabled=on}
-function transition(name){mode=name;age=0;centerView();viewDirty=true}
+function transition(name){
+ mode=name;age=0;centerView();viewDirty=true;
+ if(name==='look'||name==='cross')gaze=0;
+}
 function ask(n){
  step=n;transition('choice');lock(false);clip=0;lastDraw=-1;
  const t=tasks[n];
@@ -731,7 +744,7 @@ function ask(n){
   b.innerHTML='<span class="key" aria-hidden="true">'+(i+1)+'</span>'+graphic+'<span class="stamp"></span>';
  });
  if(n<0)prompt('Kahramanını seç','Markete gidiyoruz! Kahramanını seç.');
- else if(n===5)prompt('Başardın! Beş yıldız!','Harika! Markete güvenle ulaştın. Beş yıldız kazandın!');
+ else if(n===5)prompt('Başardın! Beş yıldız!','Harika! Markete güvenle ulaştın. Beş yıldız kazandın!'+(firstPerson?' Kediyi sevmek için ona dokun.':''));
  else prompt(t[0],n===2?'Araç ışığı sarıya döndü. Yaya ışığına bak. Şimdi ne yapalım?':t[0]);
  resizeNeeded=true;
 }
@@ -889,19 +902,19 @@ function updateEyes(dt,t){
  const finish=smooth((p-.66)/.34);
  eye.rotation.set(-.16*finish,yaw,0,'YXZ');
  skyDome.position.copy(eye.position);
- if(!reduce){balloon.position.x=6.34+1.56*Math.sin(t*.125);balloon.position.y=7.08+.34*Math.cos(t*.52)}
+ if(!reduce){balloon.position.x=9.78+1.26*Math.sin(t*.125);balloon.position.y=9.37+.45*Math.cos(t*.52)}
  for(let i=0;i<2;i++){
   const s=i?1:-1,arm=gloves[selected][i];
   arm.visible=step>=0;
   const swing=Math.sin(phase)*s*gait;
   const raise=(mode==='stop'?smooth((age-.67)*3):mode==='wait'?1:0)*(i?1:0);
-  const size=Math.min(innerWidth*.245,innerHeight*.41);
+  const size=Math.min(innerWidth*.27,innerHeight*.39);
   const reach=.59;
-  const screenX=innerWidth*(compact?.399:.407)-size*(.07*swing+.13*raise);
-  const screenY=deckY-size*(compact?.1:.055)-size*(.089*swing+.22*raise);
+  const screenX=innerWidth*(compact?.386:.402)-size*(.07*swing+.13*raise);
+  const screenY=deckY+size*(compact?-.039:.049)-size*(.089*swing+.24*raise);
   arm.position.set(s*screenX*reach/focal,(horizon-screenY)*reach/focal,-reach);
   arm.scale.setScalar(size*reach/focal);
-  arm.rotation.set(-.52-.21*swing,s*.17,s*(.54+.08*swing));
+  arm.rotation.set(-.26-.19*swing+.19*raise,s*.12,s*(.57+.075*swing-.26*raise));
  }
 }
 
@@ -956,13 +969,18 @@ const heart=texture(128,128,c=>{
  const h=new Path2D('M64 115C-49 40 39 -18 64 33C89 -18 177 40 64 115Z');
  c.stroke(h);c.fill(h);
 });
-const love=plane(kiosk,heart,.52,2.31,.14,.24,.24);
+const love=plane(kiosk,heart,.52,2.31,.21,.24,.24);
 let petAge=5;
 function pet(){
  if(step!==5||!firstPerson)return;
  petAge=0;viewDirty=true;tone([784,988,1175]);
 }
-area3D.addEventListener('click',pet);
+area3D.addEventListener('click',e=>{
+ if(step!==5||!firstPerson)return;
+ const x=(e.clientX/innerWidth)*2-1,y=1-(e.clientY/innerHeight)*2;
+ const ray=new T.Raycaster();ray.setFromCamera({x,y},eye);
+ if(ray.intersectObjects([kitten,love],true).length)pet();
+});
 document.addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat)pet()});
 function greet(t,dt){
  kiosk.visible=firstPerson;
@@ -978,8 +996,8 @@ function greet(t,dt){
  paw.rotation.z=won?2.16+(wave?.39*Math.sin(7*t):0):.17;
  tail.rotation.z=reduce?0:.29*Math.sin(2.6*t);
  love.visible=won;
- love.position.y=2.31+(pleased&&!reduce?.26*petAge:0);
- const k=(reduce?.24:.25+.033*Math.cos(t*5))*(pleased?1.36:1);love.scale.set(k,k,1);
+ love.position.y=2.29+(pleased&&!reduce?.17*petAge:0);
+ const k=(reduce?.24:.25+.033*Math.cos(t*5))*(pleased?1.26:1);love.scale.set(k,k,1);
 }
 
 function act(dt,t){
