@@ -208,7 +208,7 @@
     ball(.29,hair,0,1.47,-.03,child);
     box(.1,.36,hair,-.14,1.45,.235,child);
     ball(.035,darkMat,-.1,1.3,.247,child); ball(.035,darkMat,.1,1.3,.247,child);
-    box(.46,.5,mat('#ffcb4a'),-.4,.65,-.05,child);
+    box(.46,.5,.34,mat('#ffcb4a'),-.4,.65,-.05,child);
     const legL=box(.17,.42,pants,-.16,.15,0,child), legR=box(.17,.42,pants,.16,.15,0,child);
     child.position.set(-.2,0,6.65);
 
@@ -303,7 +303,7 @@
       $('#feedback').textContent='Kırmızıda dur • Sarıda bekle • Yeşilde kontrol et • Güvenliyse yürü';
       chirp(880,.22);
     }
-    $('#start').addEventListener('click',()=>{$('#welcome').hidden=true;renderStage();});
+    $('#start').addEventListener('click',()=>{$('#welcome').hidden=true;$('#welcome').style.display='none';renderStage();});
     $('#sound').addEventListener('click',()=>{
       soundOn=!soundOn; $('#sound').textContent=soundOn?'🔈 Ses açık':'🔊 Ses kapalı';
       $('#sound').setAttribute('aria-label',soundOn?'Sesi kapat':'Sesi aç'); chirp(620);
