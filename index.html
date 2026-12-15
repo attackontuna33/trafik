@@ -42,17 +42,6 @@
     .choice:nth-child(2):active{box-shadow:0 5px 0 #d26352}
     .choice:disabled{opacity:.58;cursor:default;transform:none}
     .feedback{position:absolute!important}
-    .signal-guide{position:fixed;z-index:1;right:clamp(22px,5vw,76px);top:clamp(106px,17vh,154px);width:146px;height:326px;display:flex;align-items:center;flex-direction:column;filter:drop-shadow(0 18px 20px #152d4045);pointer-events:none}
-    .signal-cap{width:158px;height:28px;border-radius:18px 18px 5px 5px;background:linear-gradient(180deg,#536477,#253649);border:3px solid #8a9aab;position:relative;z-index:2}
-    .signal-casing{width:126px;height:258px;padding:16px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-around;border:6px solid #8797a5;border-radius:34px;background:linear-gradient(105deg,#526579 0%,#253648 33%,#172838 72%,#34485c 100%);box-shadow:inset 6px 0 9px #ffffff25,inset -8px 0 10px #08162365}
-    .signal-lens{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 34% 28%,#63717b,#283644 67%,#1a2732);border:4px solid #182632;box-shadow:inset 0 5px 9px #ffffff29,0 5px 10px #07152175;transition:filter .25s,box-shadow .25s,transform .25s}
-    .signal-lens::after{content:'';width:49px;height:49px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#626a70,#343d45 72%,#242d35);box-shadow:inset 0 -5px 9px #09131b70;transition:all .25s}
-    .signal-lens.red.lit::after{background:radial-gradient(circle at 34% 28%,#fff0df,#ff534f 38%,#d9172a 78%);box-shadow:0 0 22px 8px #ff343d99,inset 0 3px 7px #fff9}
-    .signal-lens.yellow.lit::after{background:radial-gradient(circle at 34% 28%,#fff8d3,#ffdb46 40%,#ed9717 78%);box-shadow:0 0 24px 8px #ffcc3999,inset 0 3px 7px #fff9}
-    .signal-lens.green.lit::after{background:radial-gradient(circle at 34% 28%,#e5ffe9,#42e078 40%,#13954a 78%);box-shadow:0 0 24px 8px #31df7c99,inset 0 3px 7px #fff9}
-    .signal-guide .signal-lens.lit{transform:scale(1.08);filter:brightness(1.2)}
-    .signal-post{width:30px;height:70px;background:linear-gradient(90deg,#536477,#263849 50%,#172838);border:3px solid #7d8b98;border-radius:0 0 9px 9px}
-    .signal-foot{width:110px;height:19px;background:linear-gradient(#7d8c98,#364657);border-radius:50%;margin-top:-4px}
     .outcome{position:absolute;left:50%;top:-37px;transform:translate(-50%,10px) scale(.5);opacity:0;font-size:48px;transition:all .25s;filter:drop-shadow(0 6px 5px #17324d44)}
     .outcome.show{opacity:1;transform:translate(-50%,0) scale(1)}
     .finish-mark{display:none;font-size:92px;line-height:1;margin:0 0 12px;filter:drop-shadow(0 8px 4px #17324d30)}
@@ -72,12 +61,10 @@
     .primary:active{transform:translateY(3px);box-shadow:0 4px 0 #1749b8}
     @media(max-width:700px){
       .topbar{left:10px;right:10px;top:10px}.brand{padding:7px 9px;gap:7px;border-radius:16px}.brand-icon{width:35px;height:35px;font-size:21px}.brand strong{font-size:12px}.brand small{font-size:9px}.score{padding:7px 9px;min-width:65px;font-size:17px}.sound{width:39px;height:39px;font-size:18px}.progress{top:63px;width:38vw}
-      .signal-guide{top:83px;left:50%;right:auto;transform:translateX(-50%) scale(.66);transform-origin:top center;height:218px}
       .panel{bottom:max(10px,env(safe-area-inset-bottom));padding:12px 12px 13px;border-radius:24px;width:calc(100% - 20px)}.choices{gap:10px}.choice{min-height:clamp(95px,19vh,132px);border-width:3px;border-radius:22px}.choice svg{width:86px;height:82px}.choice .keycap{width:30px;height:30px;right:8px;top:8px;font-size:17px}
       .outcome{font-size:38px;top:-30px}.finish-mark{font-size:60px;margin-bottom:6px}
       .card{padding:25px 19px}.hero{font-size:48px}.intro-flow{gap:7px;margin:16px 0 20px}.intro-step{width:75px;height:84px}.intro-step svg{width:57px;height:61px}.flow-arrow{font-size:20px}.primary{width:74px;height:68px}
     }
-    @media(max-height:680px) and (min-width:701px){.signal-guide{transform:scale(.78);transform-origin:top right;top:105px}.choice{min-height:125px}.panel{padding:12px 18px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
   </style>
@@ -89,9 +76,6 @@
     <div class="top-actions"><div class="score" id="score" role="status" aria-label="0 yıldız">☆ ☆ ☆ ☆</div><button class="sound" id="sound" type="button" aria-label="Sesi aç">🔊</button></div>
   </header>
   <div class="progress" aria-label="Görev ilerlemesi"><div class="progress-fill" id="progress"></div></div>
-  <aside class="signal-guide" role="img" aria-label="Üç renkli trafik lambası; yanan ışığa bak">
-    <div class="signal-cap"></div><div class="signal-casing"><span class="signal-lens red lit" id="guide-red"></span><span class="signal-lens yellow" id="guide-yellow"></span><span class="signal-lens green" id="guide-green"></span></div><div class="signal-post"></div><div class="signal-foot"></div>
-  </aside>
   <section class="panel" aria-live="polite">
     <p class="sr-only" id="eyebrow">Görev 1</p><h1 class="sr-only" id="title">Işık kırmızı</h1><p class="sr-only" id="prompt">Kırmızı ışıkta kaldırımda bekle</p>
     <div class="finish-mark" id="finishMark" aria-hidden="true">🏆</div>
@@ -268,74 +252,134 @@
     car('#e87568',-2.12,1,-14.9,1);
     car('#63b97b',2.12,-1,14.9,1);
 
-    // The signal hangs over the center of the zebra crossing.
-    const signal=new THREE.Group();scene.add(signal);
-    cylinder(.13,.17,4.7,metalMat,.8,2.35,4.35,signal,16);
-    box(.18,.16,4.35,metalMat,.8,4.58,2.2,signal);
-    box(.72,1.95,.48,darkMat,.8,3.47,.05,signal);
-    box(.82,.12,.56,mat('#8999a7'),.8,4.49,.05,signal);
+    function makePedestrianFigure(walking,material,x,y,z){
+      const figure=new THREE.Group();figure.position.set(x,y,z);
+      ball(.065,material,0,.19,0,figure);
+      const torsoMesh=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.14,3,8),material);
+      torsoMesh.position.set(0,.04,0);figure.add(torsoMesh);
+      if(walking){
+        branchBetween(figure,[-.02,0,0],[-.17,-.13,.01],.035,.045,material);
+        branchBetween(figure,[.02,0,0],[.14,-.12,.01],.035,.045,material);
+        branchBetween(figure,[-.04,.09,0],[-.15,.02,.01],.025,.03,material);
+        branchBetween(figure,[.04,.09,0],[.14,.15,.01],.025,.03,material);
+      }else{
+        branchBetween(figure,[-.02,0,0],[-.08,-.17,0],.035,.045,material);
+        branchBetween(figure,[.02,0,0],[.08,-.17,0],.035,.045,material);
+        branchBetween(figure,[-.04,.09,0],[-.13,-.01,.01],.025,.03,material);
+        branchBetween(figure,[.04,.09,0],[.13,-.01,.01],.025,.03,material);
+      }
+      return figure;
+    }
+
+    // Roadside vehicle signal and separate two-color pedestrian signal.
+    // Both poles stand outside the walking corridor and the zebra stripes.
+    const vehicleSignal=new THREE.Group();scene.add(vehicleSignal);
+    const vehiclePoleX=-5.75,nearSideZ=4.65;
+    cylinder(.09,.13,3.15,metalMat,vehiclePoleX,1.575,nearSideZ,vehicleSignal,14);
+    box(.7,1.8,.48,darkMat,vehiclePoleX,3.12,nearSideZ,vehicleSignal);
+    box(.8,.12,.55,mat('#8999a7'),vehiclePoleX,4.08,nearSideZ,vehicleSignal);
     const lamps=[];
     for(let i=0;i<3;i++){
-      const glow=mat('#394450');glow.emissive=new THREE.Color('#080b10');glow.emissiveIntensity=.4;
+      const glow=mat('#394450');glow.emissive=new THREE.Color('#080b10');glow.emissiveIntensity=.3;
       const lens=new THREE.Mesh(new THREE.SphereGeometry(.2,24,18),glow);
-      lens.position.set(.8,4.08-i*.58,.32);lens.scale.set(1.04,1,.5);signal.add(lens);lamps.push(lens);
-      const hood=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.08,20),darkMat);
-      hood.rotation.x=Math.PI/2;hood.position.set(.8,4.08-i*.58,.48);signal.add(hood);
+      lens.position.set(vehiclePoleX,3.68-i*.53,nearSideZ+.25);lens.scale.set(1.05,1,.5);vehicleSignal.add(lens);lamps.push(lens);
+      const hood=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.08,20),darkMat);
+      hood.rotation.x=Math.PI/2;hood.position.set(vehiclePoleX,3.68-i*.53,nearSideZ+.4);vehicleSignal.add(hood);
     }
-    box(.25,.18,.65,metalMat,.8,2.16,.05,signal);
+    cylinder(.12,.16,.36,metalMat,vehiclePoleX,3.15,nearSideZ,vehicleSignal,12);
 
-    // A readable articulated child with face, backpack, elbows, knees and shoes.
+    const pedestrianSignal=new THREE.Group();scene.add(pedestrianSignal);
+    const pedPoleX=4.55;
+    cylinder(.075,.11,2.65,metalMat,pedPoleX,1.325,nearSideZ, pedestrianSignal,12);
+    box(.72,1.43,.38,darkMat,pedPoleX,2.62,nearSideZ,pedestrianSignal);
+    const pedRedMat=mat('#551d25'),pedGreenMat=mat('#183d2a');
+    const pedRedLens=new THREE.Mesh(new THREE.SphereGeometry(.24,22,16),pedRedMat);
+    pedRedLens.position.set(pedPoleX,2.98,nearSideZ+.21);pedestrianSignal.add(pedRedLens);
+    const pedGreenLens=new THREE.Mesh(new THREE.SphereGeometry(.24,22,16),pedGreenMat);
+    pedGreenLens.position.set(pedPoleX,2.27,nearSideZ+.21);pedestrianSignal.add(pedGreenLens);
+    const redFigure=makePedestrianFigure(false,pedRedMat,pedPoleX,2.98,nearSideZ+.43);pedestrianSignal.add(redFigure);
+    const greenFigure=makePedestrianFigure(true,pedGreenMat,pedPoleX,2.27,nearSideZ+.43);pedestrianSignal.add(greenFigure);
+
+    // Crossing sign sits beside the curb, away from the child's path and the signal poles.
+    const crossingSign=new THREE.Group();scene.add(crossingSign);
+    const signX=-4.45;
+    cylinder(.065,.095,2.35,metalMat,signX,1.175,nearSideZ,crossingSign,12);
+    box(.98,1.02,.12,mat('#2477ce'),signX,2.38,nearSideZ,crossingSign);
+    const signTriangle=new THREE.Shape();signTriangle.moveTo(0,.38);signTriangle.lineTo(-.34,-.25);signTriangle.lineTo(.34,-.25);signTriangle.closePath();
+    const triangleMesh=new THREE.Mesh(new THREE.ShapeGeometry(signTriangle),mat('#fffdf0'));
+    triangleMesh.position.set(signX,2.37,nearSideZ+.07);crossingSign.add(triangleMesh);
+    const signPerson=makePedestrianFigure(true,mat('#20344a'),signX,2.36,nearSideZ+.105);
+    signPerson.scale.setScalar(.72);crossingSign.add(signPerson);
+    for(let i=0;i<3;i++)box(.32,.025,.018,mat('#283d52'),signX,2.12+i*.07,nearSideZ+.11,crossingSign);
+
+    // A child-sized, rounded school pupil with clear clothes, face and a small backpack.
     const child=new THREE.Group();scene.add(child);
-    const skin=mat('#e6a77d'),hair=mat('#54382e'),shirt=mat('#416fd2'),pants=mat('#334d72'),shoe=mat('#233344');
-    const jacket=mat('#5e86ed'),bag=mat('#f5bd38'),eyeWhite=mat('#fffdf4'),iris=mat('#3c5a73'),mouth=mat('#994d4d');
-    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.48,5,14),jacket);
-    torso.position.set(0,1.04,0);torso.castShadow=true;child.add(torso);
-    box(.33,.13,.33,mat('#fff2d2'),0,1.38,.02,child);
-    box(.18,.65,.055,mat('#f0c450'),0,1.0,.285,child);
-    box(.43,.22,.38,bag,0,.83,-.31,child);box(.25,.36,.08,mat('#dba930'),0,.81,-.52,child);
-    const headRig=new THREE.Group();headRig.position.set(0,1.63,0);child.add(headRig);
-    ball(.32,skin,0,.12,0,headRig);
-    const cap=ball(.33,hair,0,.31,-.035,headRig);cap.scale.set(1.02,.7,1);
-    ball(.12,hair,-.15,.28,.255,headRig);ball(.11,hair,.02,.33,.255,headRig);ball(.1,hair,.16,.29,.24,headRig);
-    ball(.07,skin,-.32,.03,0,headRig);ball(.07,skin,.32,.03,0,headRig);
-    for(const x of [-.115,.115]){
-      ball(.055,eyeWhite,x,.12,.293,headRig);ball(.027,iris,x+.008,.115,.337,headRig);ball(.011,eyeWhite,x+.014,.132,.357,headRig);
+    const skin=mat('#e7ad85'),hair=mat('#49352f'),jacket=mat('#ed6a59'),pants=mat('#31547b'),shoe=mat('#f2f4ef');
+    const trim=mat('#ffcf55'),bag=mat('#f3bd38'),eyeWhite=mat('#fffdf5'),iris=mat('#314a5d'),mouth=mat('#8d4a47');
+    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.44,6,16),jacket);
+    torso.position.set(0,1.03,0);torso.castShadow=true;child.add(torso);
+    // Hoodie collar and a slim center zipper keep the torso from reading as a plain block.
+    cylinder(.16,.18,.12,trim,0,1.39,.01,child,12);
+    box(.035,.44,.025,trim,0,1.06,.29,child);
+    // Small backpack and shoulder straps, kept behind the arms.
+    box(.34,.4,.22,bag,0,.93,-.35,child);
+    box(.2,.08,.06,mat('#d99d2f'),0,.69,-.35,child);
+    for(const side of [-1,1])box(.055,.52,.035,trim,side*.22,1.08,.18,child);
+    const headRig=new THREE.Group();headRig.position.set(0,1.61,0);child.add(headRig);
+    ball(.275,skin,0,.11,0,headRig);
+    const hairCap=ball(.29,hair,0,.29,-.035,headRig);hairCap.scale.set(1.02,.69,1);
+    // A short fringe rather than large side clumps gives one clean head silhouette.
+    ball(.11,hair,-.13,.245,.225,headRig);ball(.1,hair,.01,.285,.245,headRig);ball(.09,hair,.14,.25,.22,headRig);
+    ball(.055,skin,-.273,.04,0,headRig);ball(.055,skin,.273,.04,0,headRig);
+    for(const x of [-.105,.105]){
+      ball(.046,eyeWhite,x,.105,.252,headRig);
+      ball(.023,iris,x+.008,.102,.286,headRig);
+      ball(.009,eyeWhite,x+.013,.119,.302,headRig);
     }
-    ball(.052,skin,0,.015,.333,headRig);
-    const smile=new THREE.Mesh(new THREE.TorusGeometry(.09,.014,8,18,Math.PI),mouth);
-    smile.position.set(0,-.075,.302);smile.rotation.z=Math.PI;headRig.add(smile);
+    ball(.04,skin,0,.012,.29,headRig);
+    const smile=new THREE.Mesh(new THREE.TorusGeometry(.075,.012,8,18,Math.PI),mouth);
+    smile.position.set(0,-.07,.265);smile.rotation.z=Math.PI;headRig.add(smile);
     function capsuleLimb(parent,r,length,material,y){
-      const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,length,4,12),material);m.position.y=y;m.castShadow=true;parent.add(m);return m;
+      const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,length,5,12),material);
+      m.position.y=y;m.castShadow=true;parent.add(m);return m;
     }
     function makeArm(side){
-      const shoulder=new THREE.Group();shoulder.position.set(side*.34,1.32,0);child.add(shoulder);
-      capsuleLimb(shoulder,.105,.28,shirt,-.19);ball(.115,skin,0,-.38,.015,shoulder);
-      const elbow=new THREE.Group();elbow.position.set(0,-.37,0);shoulder.add(elbow);
-      capsuleLimb(elbow,.085,.27,shirt,-.18);
-      const palm=ball(.145,skin,0,-.4,.075,elbow);palm.scale.set(.98,1.12,.35);
+      const shoulder=new THREE.Group();shoulder.position.set(side*.32,1.3,0);child.add(shoulder);
+      capsuleLimb(shoulder,.095,.25,jacket,-.18);ball(.105,skin,0,-.36,.012,shoulder);
+      const elbow=new THREE.Group();elbow.position.set(0,-.35,0);shoulder.add(elbow);
+      capsuleLimb(elbow,.078,.24,jacket,-.17);
+      const palm=ball(.105,skin,0,-.36,.055,elbow);palm.scale.set(.92,1.05,.42);
       return {shoulder,elbow,palm};
     }
     const armL=makeArm(-1),armR=makeArm(1);
     function makeLeg(side){
-      const hip=new THREE.Group();hip.position.set(side*.16,.68,0);child.add(hip);
-      capsuleLimb(hip,.13,.28,pants,-.2);ball(.14,skin,0,-.39,0,hip);
-      const knee=new THREE.Group();knee.position.set(0,-.37,0);hip.add(knee);
-      capsuleLimb(knee,.105,.27,pants,-.17);
-      box(.31,.14,.43,shoe,0,-.34,.11,knee);box(.23,.045,.18,mat('#d8edf0'),0,-.255,.275,knee);
+      const hip=new THREE.Group();hip.position.set(side*.15,.67,0);child.add(hip);
+      capsuleLimb(hip,.12,.27,pants,-.19);ball(.125,skin,0,-.37,0,hip);
+      const knee=new THREE.Group();knee.position.set(0,-.35,0);hip.add(knee);
+      capsuleLimb(knee,.095,.25,pants,-.16);
+      box(.27,.13,.37,shoe,0,-.32,.12,knee);
+      box(.24,.045,.18,mat('#4f8ec8'),0,-.257,.265,knee);
       return {hip,knee};
     }
     const legL=makeLeg(-1),legR=makeLeg(1);
-    child.scale.setScalar(1.22);child.position.set(0,0,5.3);
+    child.scale.setScalar(1.12);child.position.set(0,0,5.3);
 
     const bulbColors=['#ff5a53','#ffc342','#39c978'];
-    function setSignal(color){
+    function setSignal(gameStage){
+      const active=gameStage===0||gameStage>=4?2:gameStage===1?1:0;
       lamps.forEach((lamp,i)=>{
-        const active=i===color;
-        lamp.material.emissive.set(active?bulbColors[i]:'#080b10');
-        lamp.material.emissiveIntensity=active?2.1:.15;
-        lamp.scale.setScalar(active?1.1:1);
+        const lit=i===active;
+        lamp.material.emissive.set(lit?bulbColors[i]:'#080b10');
+        lamp.material.emissiveIntensity=lit?2.4:.12;
+        lamp.scale.setScalar(lit?1.12:1);
       });
-      ['#guide-red','#guide-yellow','#guide-green'].forEach((id,i)=>$(id).classList.toggle('lit',i===color));
+    }
+    function setPedSignal(go){
+      pedRedLens.material.emissive.set(go?'#14070a':'#ff343b');
+      pedRedLens.material.emissiveIntensity=go?.08:2.4;
+      pedGreenLens.material.emissive.set(go?'#35f27b':'#07140c');
+      pedGreenLens.material.emissiveIntensity=go?2.6:.08;
+      redFigure.visible=!go;greenFigure.visible=go;
     }
     let stage=0,stars=0,walking=false,walkProgress=0,walkStartZ=5.3,stopMotion=null,waitingForCars=false,lookStarted=0,soundOn=false,audio,actionPose='idle',poseAt=performance.now(),acting=false,wrongMotion=null,lastFrame=performance.now();
     function setPose(name){actionPose=name;poseAt=performance.now();}
@@ -382,8 +426,8 @@
       $('#title').textContent=stage<4?titles[stage]:'Harika iş, güvenli yol arkadaşı!';
       $('#prompt').textContent=stage<4?prompts[stage]:'Dört güvenli geçiş adımını da tamamladın!';
       $('#feedback').textContent='';$('#outcome').classList.remove('show');
-      $('#progress').style.width=(stage/4*100)+'%';drawStars();setSignal(Math.min(stage,2));
-      cars.forEach(c=>{c.shouldStop=stage>=2&&stage<4;});
+      $('#progress').style.width=(stage/4*100)+'%';drawStars();setSignal(stage);setPedSignal(stage>=2&&stage<4);
+      cars.forEach(c=>{c.shouldStop=stage>=1&&stage<4;});
       const wrap=$('#choices');wrap.innerHTML='';
       $('#finishMark').classList.toggle('show',stage>=4);
       if(stage<4){
@@ -452,7 +496,7 @@
       }
       if(e.key==='Enter'&&!$('#welcome').hidden) $('#start').click();
     });
-    renderStage(); setSignal(0);
+    renderStage(); setSignal(0); setPedSignal(false);
 
     function animate(){
       requestAnimationFrame(animate);
